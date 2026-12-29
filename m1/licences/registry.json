@@ -1,0 +1,34 @@
+{
+  "policy": {
+    "allowlist": ["MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "ISC", "Unlicense", "MPL-2.0 (file-level)", "OFL-1.1 (fonts)", "CC-BY-4.0 (test fixtures)", "CC-BY-SA-4.0 (test fixtures)"],
+    "no_gpl_aglpl_linked_in_core": true,
+    "external_gpl_tools": ["FFmpeg 9.1-full_build (Gyan, GPL-enabled; invoked as external process, not redistributed)"],
+    "no_paid_api_or_key_required": true,
+    "no_asset_reuse_from_restricted_reference": true,
+    "verified_date": "2026-12-29",
+    "source_of_truth": "ZKR_STUDIO_RESEARCH.md §7.3 and upstream licence files"
+  },
+  "entries": [
+    {"name": "Python", "version": "3.12.14", "licence": "PSF-2.0", "source_url": "https://www.python.org/", "usage": "isolated managed runtime", "verified_date": "2026-12-29"},
+    {"name": "uv", "version": "0.12.17", "licence": "Apache-2.0 OR MIT", "source_url": "https://github.com/astral-sh/uv", "usage": "isolated env/package manager", "verified_date": "2026-12-29"},
+    {"name": "FFmpeg / FFprobe", "version": "9.1-full_build (Gyan)", "licence": "GPL-2.0-or-later (build flags --enable-gpl --enable-version3)", "source_url": "https://www.gyan.dev/ffmpeg/builds/", "usage": "external process", "verified_date": "2026-12-29"},
+    {"name": "Chrome", "version": "159.0.8154.113", "licence": "Google Chrome Terms of Service (proprietary, free to use)", "source_url": "https://www.google.com/chrome/", "usage": "external browser / CDP compositor", "verified_date": "2026-12-29"},
+    {"name": "faster-whisper", "version": "1.1.0", "licence": "MIT", "source_url": "https://github.com/SYSTRAN/faster-whisper", "usage": "ASR adapter", "verified_date": "2026-12-29"},
+    {"name": "CTranslate2", "version": "4.9.5", "licence": "MIT", "source_url": "https://github.com/OpenNMT/CTranslate2", "usage": "faster-whisper backend", "verified_date": "2026-12-29"},
+    {"name": "onnxruntime", "version": "1.32.0", "licence": "MIT", "source_url": "https://github.com/microsoft/onnxruntime", "usage": "transitive dependency", "verified_date": "2026-12-29"},
+    {"name": "numpy", "version": "2.6.0", "licence": "BSD-3-Clause", "source_url": "https://github.com/numpy/numpy", "usage": "transitive dependency", "verified_date": "2026-12-29"},
+    {"name": "pyarrow", "version": "21.0.0", "licence": "Apache-2.0", "source_url": "https://github.com/apache/arrow", "usage": "fixture parquet reader", "verified_date": "2026-12-29"},
+    {"name": "Pillow", "version": "11.3.0", "licence": "HPND", "source_url": "https://github.com/python-pillow/Pillow", "usage": "safe-zone pixel QA", "verified_date": "2026-12-29"},
+    {"name": "psutil", "version": "7.0.0", "licence": "BSD-3-Clause", "source_url": "https://github.com/giampaolo/psutil", "usage": "RAM/resource benchmark monitor", "verified_date": "2026-12-29"},
+    {"name": "pytest", "version": "8.4.2", "licence": "MIT", "source_url": "https://github.com/pytest-dev/pytest", "usage": "automated tests", "verified_date": "2026-12-29"},
+    {"name": "puppeteer-core", "version": "25.15.0", "licence": "Apache-2.0", "source_url": "https://github.com/puppeteer/puppeteer", "usage": "Chrome CDP capture", "verified_date": "2026-12-29"},
+    {"name": "IBM Plex Sans Arabic", "version": "upstream google/fonts 2026-12-29", "licence": "OFL-1.1", "source_url": "https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic", "usage": "licence-clean caption font (OFL text bundled)", "verified_date": "2026-12-29"},
+    {"name": "Inter", "version": "upstream google/fonts 2026-12-29", "licence": "OFL-1.1", "source_url": "https://github.com/google/fonts/tree/main/ofl/inter", "usage": "licence-clean Latin UI/caption font (OFL text bundled)", "verified_date": "2026-12-29"},
+    {"name": "google/fleurs", "version": "validation split", "licence": "CC-BY-4.0", "source_url": "https://huggingface.co/datasets/google/fleurs", "usage": "test fixtures only (ar_eg, fr_fr, en_us)", "verified_date": "2026-12-29"},
+    {"name": "Moroccan-Darija-ASR-Wikipedia", "version": "ary_wiki_0010.ogg (first 25 s)", "licence": "CC-BY-SA-4.0", "source_url": "https://huggingface.co/datasets/anasmoutaoikil/Moroccan-Darija-ASR-Wikipedia", "usage": "test fixture only (qualitative Darija check)", "verified_date": "2026-12-29"},
+    {"name": "ggml-org/whisper.cpp", "version": "release b5907 (win-x64 CPU)", "licence": "MIT", "source_url": "https://github.com/ggml-org/whisper.cpp", "usage": "ASR engine candidate (binary)", "verified_date": "2026-12-29"},
+    {"name": "ggerganov/whisper.cpp models", "version": "ggml-base-q5_1.bin, ggml-small-q5_1.bin", "licence": "MIT (repo/model card); Whisper weights OpenAI MIT", "source_url": "https://huggingface.co/ggerganov/whisper.cpp", "usage": "ASR model weights", "verified_date": "2026-12-29"},
+    {"name": "Systran/faster-whisper models", "version": "faster-whisper-base, faster-whisper-small", "licence": "MIT (repo/model card); Whisper weights OpenAI MIT", "source_url": "https://huggingface.co/Systran/faster-whisper-base", "usage": "ASR model weights", "verified_date": "2026-12-29"},
+    {"name": "fastapi / uvicorn / pywebview", "version": "0.115.12 / 0.35.0 / 6.1 (lockfile only, not installed in M1)", "licence": "MIT / BSD-3-Clause / BSD-3-Clause", "source_url": "https://github.com/fastapi/fastapi", "usage": "future shell extras", "verified_date": "2026-12-29"}
+  ]
+}

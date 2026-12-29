@@ -53,10 +53,11 @@ class Monitor:
         return self.peak_rss_bytes
 
 
-def run_measured(cmd: list[str] | str, timeout: int = 1800, shell: bool = False, cwd: Path | None = None) -> dict:
+def run_measured(cmd: list[str] | str, timeout: int = 1800, shell: bool = False,
+                 cwd: Path | None = None, env: dict | None = None) -> dict:
     t0 = time.perf_counter()
     disk0 = shutil.disk_usage("C:\\").free
-    p = subprocess.Popen(cmd, shell=shell, cwd=str(cwd) if cwd else None,
+    p = subprocess.Popen(cmd, shell=shell, cwd=str(cwd) if cwd else None, env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                          encoding="utf-8", errors="replace")
     mon = Monitor()

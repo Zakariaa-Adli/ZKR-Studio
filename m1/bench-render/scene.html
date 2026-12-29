@@ -35,6 +35,7 @@ const TIMELINE = [
   { s: 3.3, e: 6.6, text: 'هذا نص تجريبي لقياس سرعة التقاط الإطارات على المعالج' },
   { s: 6.6, e: 10.0, text: 'Caption mix: ZKR Studio CPU-first · 1080×1920 · 30 fps' }
 ];
+window.setTimeline = function(cards) { TIMELINE.length = 0; cards.forEach(c => TIMELINE.push(c)); };
 window.drawZkrFrame = function(t) {
   const card = TIMELINE.find(c => t >= c.s && t < c.e) || TIMELINE[TIMELINE.length - 1];
   const w = document.getElementById('stage').clientWidth;
