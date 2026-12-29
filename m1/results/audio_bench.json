@@ -1,0 +1,67 @@
+{
+  "stages": {
+    "cleanup": {
+      "returncode": 0,
+      "elapsed_s": 1.168,
+      "peak_rss_mb": 23.6,
+      "disk_delta_mb": 6.51
+    },
+    "loudnorm_pass1_measure": {
+      "returncode": 0,
+      "elapsed_s": 4.649,
+      "peak_rss_mb": 58.7,
+      "json": {
+        "input_i": "-24.93",
+        "input_tp": "-13.53",
+        "input_lra": "20.50",
+        "input_thresh": "-35.13",
+        "output_i": "-16.50",
+        "output_tp": "-1.17",
+        "output_lra": "15.10",
+        "output_thresh": "-27.59",
+        "normalization_type": "dynamic",
+        "target_offset": "2.50"
+      }
+    },
+    "loudnorm_pass2": {
+      "returncode": 0,
+      "elapsed_s": 3.881,
+      "peak_rss_mb": 100.6,
+      "disk_delta_mb": 7.24
+    },
+    "hot_input_check": {
+      "returncode": 0,
+      "elapsed_s": 2.908
+    },
+    "encode_draft_720x1280_veryfast_crf23": {
+      "returncode": 0,
+      "elapsed_s": 10.127,
+      "peak_rss_mb": 784.1,
+      "disk_delta_mb": 10.78,
+      "output_mb": 5.27
+    },
+    "encode_final_1080x1920_medium_crf18": {
+      "returncode": 0,
+      "elapsed_s": 49.969,
+      "peak_rss_mb": 1761.7,
+      "disk_delta_mb": 46.05,
+      "output_mb": 35.29
+    }
+  },
+  "assertions": {
+    "loudness_within_1_lufs": true,
+    "true_peak_le_minus_1": true,
+    "hot_input_normalised": true,
+    "all_ffmpeg_commands_ok": true
+  },
+  "master_ebur128": {
+    "integrated_lufs": -14.8,
+    "true_peak_dbfs": -1.0,
+    "lra_lu": 13.6
+  },
+  "master_hot_ebur128": {
+    "integrated_lufs": -13.6,
+    "true_peak_dbfs": -2.0,
+    "lra_lu": 8.6
+  }
+}

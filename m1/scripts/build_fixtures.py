@@ -158,26 +158,27 @@ def build_video(entry: dict) -> None:
     audio_60 = VIDEO / "audio_60s.wav"
     for target, dur in ((audio_30, 30), (audio_60, 60)):
         # Compose speech + exact silence: 4s speech then 2s silence repeated.
-        parts = []
-        for i in range(dur // 6):
-            parts.append(f"-i {speech}")
         silence = VIDEO / "silence_2s.wav"
         if not silence.exists():
             subprocess.run(
                 ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono",
                  "-t", "2", "-c:a", "pcm_s16le", str(silence)], check=True,
             )
-        # Build filter_complex concat
+        # Build filter_complex concat: 4 s speech + 2 s exact silence, repeated
+        n = dur // 6
         inputs = []
-        concat = []
-        for i in range(dur // 6):
-            inputs += ["-i", str(silence)]
-            concat.append(f"[{i}:a]atrim=0:4,asetpts=PTS-STARTPTS[a{i}]")
-            concat.append(f"[{i + dur // 6}:a][a{i}]concat=n=2:v=0:a=1[c{i}]")
-        chain = "".join(f"[c{i}]" for i in range(dur // 6)) + f"concat=n={dur // 6}:v=0:a=1[out]"
-        cmd = "ffmpeg -v error -y " + " ".join(inputs) + " -filter_complex \"" + ";".join(concat + [chain]) + \
-              "\" -map \"[out]\" -ar 48000 -ac 2 -c:a pcm_s16le \"" + str(target) + "\""
-        subprocess.run(cmd, shell=True, check=True)
+        parts = []
+        for i in range(n):
+            inputs += ["-i", str(speech), "-i", str(silence)]
+            parts.append(f"[{2 * i}:a]atrim=0:4,asetpts=PTS-STARTPTS[a{i}]")
+            parts.append(f"[{2 * i + 1}:a][a{i}]concat=n=2:v=0:a=1[c{i}]")
+        chain = "".join(f"[c{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[out]"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y"] + inputs +
+            ["-filter_complex", ";".join(parts + [chain]), "-map", "[out]",
+             "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(target)],
+            check=True,
+        )
 
     specs = [
         ("synthetic_9x16_30s.mp4", "1080x1920", audio_30, 30),

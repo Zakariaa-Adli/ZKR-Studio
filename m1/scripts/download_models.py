@@ -37,7 +37,7 @@ FILES = [
 ]
 for name in ("base", "small"):
     target = FW / f"faster-whisper-{name}"
-    for fname in ("config.json", "model.bin", "tokenizer.json", "vocabulary.txt", "preprocessor_config.json"):
+    for fname in ("config.json", "model.bin", "tokenizer.json", "vocabulary.txt"):
         FILES.append({
             "dest": target / fname,
             "url": f"https://huggingface.co/Systran/faster-whisper-{name}/resolve/main/{fname}",
