@@ -1,0 +1,74 @@
+{
+  "frames_per_profile": 300,
+  "fps": 30,
+  "profiles": {
+    "proxy_360x640": {
+      "resolution": "360x640",
+      "frames": 300,
+      "elapsed_s": 12.818,
+      "fps": 23.4,
+      "seconds_of_video": 10,
+      "predicted_60s_render_min": 1.28,
+      "avg_frame_bytes": 9899,
+      "sample_sha256": {
+        "0": "1c741ba33ae53fa119ecf7e2d815d138b4dedea7fc69c284f15ac63e5a745a43",
+        "150": "e2a508c1f2438e9a3f43f9e9477a78ed04d598324a61a4c9e14eae983782dc75",
+        "299": "36ef735ff0b73af25ce3fde636cb7cc12e0d5ef20364cea45020ef1e7b1f743d"
+      }
+    },
+    "draft_720x1280": {
+      "resolution": "720x1280",
+      "frames": 300,
+      "elapsed_s": 15.211,
+      "fps": 19.72,
+      "seconds_of_video": 10,
+      "predicted_60s_render_min": 1.52,
+      "avg_frame_bytes": 23502,
+      "sample_sha256": {
+        "0": "83edd153c0b6c53f7cf5c719470701163e1d1f899028601416f1e2268faa5d43",
+        "150": "2da9c9fc253fdd96c505584dc2860be9b23f183aba0ceea467d8d5ac0b9214c8",
+        "299": "ff6f9a7577c3ebb19f8acace37167643d71c29819069d54a4051e2f4f631c4b1"
+      }
+    },
+    "final_1080x1920": {
+      "resolution": "1080x1920",
+      "frames": 300,
+      "elapsed_s": 23.639,
+      "fps": 12.69,
+      "seconds_of_video": 10,
+      "predicted_60s_render_min": 2.36,
+      "avg_frame_bytes": 36955,
+      "sample_sha256": {
+        "0": "c13d46ed169b1f29694ccb6f89551351ef9a0910746b5e17d7b5c8fd3b07a118",
+        "150": "08822dcee27452e79c7bed61fe968e755b7b95f377cdbeff9ec8cbb1f3da7ecd",
+        "299": "df89e3b1a5f90f9e7d4eaa9e5a741f937beb781e3748068a71b6dccb9171d4e2"
+      }
+    }
+  },
+  "determinism": {
+    "final_profile_repeat_matches": {
+      "0": true,
+      "150": true,
+      "299": true
+    },
+    "all_match": true
+  },
+  "chrome": "Chrome/159.0.8154.113",
+  "process": {
+    "elapsed_s": 58.339,
+    "peak_rss_mb": 536.8,
+    "disk_delta_mb": 15.95
+  },
+  "ffmpeg_ass_lite": {
+    "returncode": 0,
+    "elapsed_s": 2.421,
+    "peak_rss_mb": 541.8,
+    "output_mb": 6.87,
+    "predicted_60s_render_min": 0.24
+  },
+  "assertions": {
+    "all_profiles_captured": true,
+    "deterministic_final_profile": true,
+    "ass_lite_ok": true
+  }
+}

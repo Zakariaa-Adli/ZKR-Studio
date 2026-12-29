@@ -1,0 +1,24 @@
+{
+  "policy": "Fetched directly from upstream google/fonts OFL directory; not copied from any restricted reference bundle. OFL-1.1 texts ship alongside.",
+  "verified_date": "2026-12-29",
+  "fonts": [
+    {
+      "family": "IBM Plex Sans Arabic",
+      "file": "IBMPlexSansArabic-Regular.ttf",
+      "licence": "OFL-1.1",
+      "licence_file": "OFL-IBM-Plex-Sans-Arabic.txt",
+      "upstream_url": "https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic",
+      "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf",
+      "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+    },
+    {
+      "family": "Inter",
+      "file": "Inter-Variable.ttf",
+      "licence": "OFL-1.1",
+      "licence_file": "OFL-Inter.txt",
+      "upstream_url": "https://github.com/google/fonts/tree/main/ofl/inter",
+      "download_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    }
+  ]
+}
