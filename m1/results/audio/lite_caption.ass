@@ -1,0 +1,16 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: ZKR,IBM Plex Sans Arabic,58,&H00FCFAF8,&H00FCFAF8,&H00221610,&H96221610,0,0,0,0,100,100,0,0,1,2,0,2,64,64,360,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.30,ZKR,,0,0,0,,مرحباً بكم في استوديو ZKR — تجربة الترجمة العربية
+Dialogue: 0,0:00:03.30,0:00:06.60,ZKR,,0,0,0,,هذا نص تجريبي لقياس سرعة التقاط الإطارات على المعالج
+Dialogue: 0,0:00:06.60,0:00:10.00,ZKR,,0,0,0,,Caption mix: ZKR Studio CPU-first · 1080×1920 · 30 fps

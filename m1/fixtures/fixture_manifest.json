@@ -1,0 +1,275 @@
+{
+  "generated_by": "m1/scripts/build_fixtures.py",
+  "sources": [
+    {
+      "name": "google/fleurs",
+      "licence": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/google/fleurs"
+    },
+    {
+      "name": "anasmoutaoikil/Moroccan-Darija-ASR-Wikipedia",
+      "licence": "CC-BY-SA-4.0",
+      "url": "https://huggingface.co/datasets/anasmoutaoikil/Moroccan-Darija-ASR-Wikipedia"
+    },
+    {
+      "name": "FFmpeg testsrc2 + anullsrc",
+      "licence": "GPL-built external tool, generated output has no third-party content",
+      "url": "https://ffmpeg.org"
+    }
+  ],
+  "speech": [
+    {
+      "id": "fleurs_ar_eg_00.wav",
+      "language": "ar",
+      "language_code": "ar_eg",
+      "source": "google/fleurs (test split)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "source_row_id": 1619,
+      "licence": "CC-BY-4.0 (dataset card); underlying recordings from Wikimedia Commons",
+      "attribution": "FLEURS: Contributors, Google, CC BY 4.0; see https://huggingface.co/datasets/google/fleurs",
+      "transcript": "ومع هذا فمعظم الإشارات يتم التعبير عنها باللغة الكاتالونية لأنها وبموجب القانون تعتبر اللغة الرسمية الأولى",
+      "transcript_kind": "exact",
+      "sample_rate": 16000,
+      "duration_s": 10.92,
+      "path": "m1/fixtures/speech/fleurs_ar_eg_00.wav",
+      "sha256": "908f38f9790a2d45841a72e57bb04b4534fcc13409b2fb0c263c7dbee162c2bf"
+    },
+    {
+      "id": "fleurs_ar_eg_01.wav",
+      "language": "ar",
+      "language_code": "ar_eg",
+      "source": "google/fleurs (test split)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "source_row_id": 1610,
+      "licence": "CC-BY-4.0 (dataset card); underlying recordings from Wikimedia Commons",
+      "attribution": "FLEURS: Contributors, Google, CC BY 4.0; see https://huggingface.co/datasets/google/fleurs",
+      "transcript": "أصبحت مثلَ هذه الأشياء مجالاتٍ منفصلةٍ تركز على تقديم حلولٍ لمشاكل الحياة الحقيقيّة",
+      "transcript_kind": "exact",
+      "sample_rate": 16000,
+      "duration_s": 8.04,
+      "path": "m1/fixtures/speech/fleurs_ar_eg_01.wav",
+      "sha256": "674409818bab0554e033c311eb670d218f26a110a0627d1663a89a54648c1feb"
+    },
+    {
+      "id": "fleurs_ar_eg_02.wav",
+      "language": "ar",
+      "language_code": "ar_eg",
+      "source": "google/fleurs (test split)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "source_row_id": 1625,
+      "licence": "CC-BY-4.0 (dataset card); underlying recordings from Wikimedia Commons",
+      "attribution": "FLEURS: Contributors, Google, CC BY 4.0; see https://huggingface.co/datasets/google/fleurs",
+      "transcript": "يُقدم المغنون المشهورون عبر البلدة البهاجانات أو الأغاني الدينية لأقدام شري شيام",
+      "transcript_kind": "exact",
+      "sample_rate": 16000,
+      "duration_s": 8.18,
+      "path": "m1/fixtures/speech/fleurs_ar_eg_02.wav",
+      "sha256": "48d0b92d35513c9d12d5a206d7c57e53fac233a17b9a0f1c1a1e70b3a4b7b9a0"
+    },
+    {
+      "id": "fleurs_fr_fr_00.wav",
+      "language": "fr",
+      "language_code": "fr_fr",
+      "source": "google/fleurs (test split)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "source_row_id": 1570,
+      "licence": "CC-BY-4.0 (dataset card); underlying recordings from Wikimedia Commons",
+      "attribution": "FLEURS: Contributors, Google, CC BY 4.0; see https://huggingface.co/datasets/google/fleurs",
+      "transcript": "il n'avait pas non plus le pouvoir de déroger aux lois fiscales ni à celles sur les droits de douane entre les états",
+      "transcript_kind": "exact",
+      "sample_rate": 16000,
+      "duration_s": 6.0,
+      "path": "m1/fixtures/speech/fleurs_fr_fr_00.wav",
+      "sha256": "f47be8df0088184c55540f169db5b3131e2808b4b7cdb7055114cf00ac5b4953"
+    },
+    {
+      "id": "fleurs_fr_fr_01.wav",
+      "language": "fr",
+      "language_code": "fr_fr",
+      "source": "google/fleurs (test split)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "source_row_id": 1533,
+      "licence": "CC-BY-4.0 (dataset card); underlying recordings from Wikimedia Commons",
+      "attribution": "FLEURS: Contributors, Google, CC BY 4.0; see https://huggingface.co/datasets/google/fleurs",
+      "transcript": "de nombreux formats courants famille de formats aps par exemple sont égaux à ce rapport d’aspect ou s’en approchent de près",
+      "transcript_kind": "exact",
+      "sample_rate": 16000,
+      "duration_s": 7.86,
+      "path": "m1/fixtures/speech/fleurs_fr_fr_01.wav",
+      "sha256": "111e01fd77b1b9494ea2334e21242c8df32d543024fdca849f10087a9968a423"
+    },
+    {
+      "id": "fleurs_fr_fr_02.wav",
+      "language": "fr",
+      "language_code": "fr_fr",
+      "source": "google/fleurs (test split)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "source_row_id": 1652,
+      "licence": "CC-BY-4.0 (dataset card); underlying recordings from Wikimedia Commons",
+      "attribution": "FLEURS: Contributors, Google, CC BY 4.0; see https://huggingface.co/datasets/google/fleurs",
+      "transcript": "la principale religion en moldavie est le christianisme orthodoxe",
+      "transcript_kind": "exact",
+      "sample_rate": 16000,
+      "duration_s": 8.52,
+      "path": "m1/fixtures/speech/fleurs_fr_fr_02.wav",
+      "sha256": "2bf7a5102918ccebb2e3019a1d222a79a0761da06d8d84058dd8bc52230323a2"
+    },
+    {
+      "id": "fleurs_en_us_00.wav",
+      "language": "en",
+      "language_code": "en_us",
+      "source": "google/fleurs (test split)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "source_row_id": 1548,
+      "licence": "CC-BY-4.0 (dataset card); underlying recordings from Wikimedia Commons",
+      "attribution": "FLEURS: Contributors, Google, CC BY 4.0; see https://huggingface.co/datasets/google/fleurs",
+      "transcript": "when you call someone who is thousands of miles away you are using a satellite",
+      "transcript_kind": "exact",
+      "sample_rate": 16000,
+      "duration_s": 6.54,
+      "path": "m1/fixtures/speech/fleurs_en_us_00.wav",
+      "sha256": "ab50e3d85795832a806f20197171c51dd6ee8b349793271cbfc15490dfe86e9e"
+    },
+    {
+      "id": "fleurs_en_us_01.wav",
+      "language": "en",
+      "language_code": "en_us",
+      "source": "google/fleurs (test split)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "source_row_id": 1510,
+      "licence": "CC-BY-4.0 (dataset card); underlying recordings from Wikimedia Commons",
+      "attribution": "FLEURS: Contributors, Google, CC BY 4.0; see https://huggingface.co/datasets/google/fleurs",
+      "transcript": "the u.n. also hopes to finalize a fund to help countries affected by global warming to cope with the impacts",
+      "transcript_kind": "exact",
+      "sample_rate": 16000,
+      "duration_s": 7.92,
+      "path": "m1/fixtures/speech/fleurs_en_us_01.wav",
+      "sha256": "d34ec66f63274482f4d1d2e34bef5bb1bcc7b46c790e7b299ed9e6ec22248184"
+    },
+    {
+      "id": "fleurs_en_us_02.wav",
+      "language": "en",
+      "language_code": "en_us",
+      "source": "google/fleurs (test split)",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "source_row_id": 1578,
+      "licence": "CC-BY-4.0 (dataset card); underlying recordings from Wikimedia Commons",
+      "attribution": "FLEURS: Contributors, Google, CC BY 4.0; see https://huggingface.co/datasets/google/fleurs",
+      "transcript": "then lakkha singh took the lead in singing the bhajans",
+      "transcript_kind": "exact",
+      "sample_rate": 16000,
+      "duration_s": 4.14,
+      "path": "m1/fixtures/speech/fleurs_en_us_02.wav",
+      "sha256": "cb18048e1abf225a76a5b4faa52f93d90369e17f4ef0ef75278e887f598997ce"
+    },
+    {
+      "id": "darija_ary_wiki_0010_25s.wav",
+      "language": "ary",
+      "language_code": "ary",
+      "source": "anasmoutaoikil/Moroccan-Darija-ASR-Wikipedia (ary_wiki_0010.ogg, first 25 s)",
+      "source_url": "https://huggingface.co/datasets/anasmoutaoikil/Moroccan-Darija-ASR-Wikipedia",
+      "licence": "CC-BY-SA-4.0 (most recordings); per-file Commons licence apply",
+      "attribution": "Moroccan Darija ASR Wikipedia contributors, CC BY-SA 4.0; https://anasmtk.dev/posts/darija-forced-alignment/",
+      "transcript": null,
+      "transcript_kind": "none_qualitative_only",
+      "sample_rate": 16000,
+      "duration_s": 25.0,
+      "path": "m1/fixtures/speech/darija_ary_wiki_0010_25s.wav",
+      "sha256": "9e147702627da62b329fad55370308c7507997f791c2b81095ac4dd501f60e46"
+    }
+  ],
+  "videos": [
+    {
+      "path": "m1/fixtures/video/synthetic_16x9_60s.mp4",
+      "sha256": "7b81545b2ee175df6a6da80bb0e8ead61d968770365611690234d1f17575fdaf",
+      "size_bytes": 41950579,
+      "duration_s": 60.0,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720,
+          "sample_rate": null,
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ],
+      "provenance": "Locally generated with FFmpeg testsrc2 + CC-BY-4.0 FLEURS speech + exact 2 s silences"
+    },
+    {
+      "path": "m1/fixtures/video/synthetic_9x16_30s.mp4",
+      "sha256": "19cdef30dbb7b42eaf5e35290a61009d1ec1066fc34ee9328501c6117b8201fa",
+      "size_bytes": 42460493,
+      "duration_s": 30.0,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "sample_rate": null,
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "sample_rate": "48000",
+          "channels": 2
+        }
+      ],
+      "provenance": "Locally generated with FFmpeg testsrc2 + CC-BY-4.0 FLEURS speech + exact 2 s silences"
+    }
+  ],
+  "known_silence_windows_s": [
+    [
+      4,
+      6
+    ],
+    [
+      10,
+      12
+    ],
+    [
+      16,
+      18
+    ],
+    [
+      22,
+      24
+    ],
+    [
+      28,
+      30
+    ],
+    [
+      34,
+      36
+    ],
+    [
+      40,
+      42
+    ],
+    [
+      46,
+      48
+    ],
+    [
+      52,
+      54
+    ],
+    [
+      58,
+      60
+    ]
+  ]
+}

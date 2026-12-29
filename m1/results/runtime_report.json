@@ -1,0 +1,60 @@
+{
+  "generated_utc": "2026-12-29T17:43:25.381803+00:00",
+  "python_runtime": {
+    "executable": "C:\\Users\\admin\\Documents\\ZKR-Studio\\.venv\\Scripts\\python.exe",
+    "version": "3.12.14",
+    "isolated_venv": "C:\\Users\\admin\\Documents\\ZKR-Studio\\.venv",
+    "venv_exists": true,
+    "system_python": "-V:3.15[-64] *   C:\\Users\\admin\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe\n -V:Astral\\CPython3.14.7 C:\\Users\\admin\\AppData\\Roaming\\uv\\python\\cpython-3.14.7-windows-x86_64-none\\python.exe",
+    "installed_packages": []
+  },
+  "machine": {
+    "os": "Windows 11 10.0.26200",
+    "architecture": "AMD64",
+    "cpu": "AMD Ryzen 5 PRO 5650U with Radeon Graphics",
+    "logical_cores": 12,
+    "physical_cores": 6,
+    "ram_total_gb": 15.31,
+    "gpu": "AMD Radeon(TM) Graphics",
+    "disk_c_free_gb": 65.14,
+    "disk_c_total_gb": 237.3
+  },
+  "ffmpeg": {
+    "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "filters_present": {
+      "afftdn": true,
+      "ebur128": true,
+      "loudnorm": true,
+      "sidechaincompress": true,
+      "silencedetect": true,
+      "ass": true,
+      "subtitles": true,
+      "zscale": true,
+      "tonemap": true
+    },
+    "encoders_present": {
+      "libx264": true,
+      "aac": true,
+      "prores_ks": true
+    }
+  },
+  "node": {
+    "node": "v24.21.0",
+    "npm": "ERROR: [WinError 2] The system cannot find the file specified",
+    "puppeteer_core": true,
+    "puppeteer_version": "25.15.0"
+  },
+  "desktop_shell_prerequisites": {
+    "chrome_path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "chrome_exists": true,
+    "chrome_version": "159.0.8154.113",
+    "webview2_runtime": true,
+    "rust_cargo_available": false,
+    "shell_extras_resolved_in_lockfile": true
+  },
+  "sapi_voices": [
+    "Microsoft David Desktop | en-US",
+    "Microsoft Zira Desktop | en-US",
+    "Microsoft Hortense Desktop | fr-FR"
+  ]
+}

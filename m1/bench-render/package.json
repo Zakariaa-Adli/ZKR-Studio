@@ -1,0 +1,9 @@
+{
+  "name": "zkr-m1-render-bench",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated Chrome capture benchmark for ZKR Studio M1",
+  "dependencies": {
+    "puppeteer-core": "25.15.0"
+  }
+}
