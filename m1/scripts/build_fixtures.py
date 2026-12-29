@@ -171,7 +171,7 @@ def build_video(entry: dict) -> None:
         for i in range(n):
             inputs += ["-i", str(speech), "-i", str(silence)]
             parts.append(f"[{2 * i}:a]atrim=0:4,asetpts=PTS-STARTPTS[a{i}]")
-            parts.append(f"[{2 * i + 1}:a][a{i}]concat=n=2:v=0:a=1[c{i}]")
+            parts.append(f"[a{i}][{2 * i + 1}:a]concat=n=2:v=0:a=1[c{i}]")
         chain = "".join(f"[c{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[out]"
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y"] + inputs +

@@ -70,6 +70,8 @@ def build_captions(pdir: Path, max_words: int = 7, max_chars: int = 48,
     pdir = Path(pdir)
     project = read_json(pdir / "project.json")
     tr = read_json(pdir / "analysis" / "transcript.json")
+    if not tr.get("segments") and not tr.get("words"):
+        raise ValueError("ASR produced no speech segments; lower --threshold-db, check source audio, or edit captions manually")
     if tr["word_timestamps"] and tr.get("words"):
         raw = chunk_words(tr["words"], max_words, max_chars, max_gap_s)
     else:

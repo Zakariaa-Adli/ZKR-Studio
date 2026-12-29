@@ -85,7 +85,7 @@
       "start_time": "0.000000",
       "duration_ts": 1440000,
       "duration": "30.000000",
-      "bit_rate": "87436",
+      "bit_rate": "87474",
       "nb_frames": "1408",
       "extradata_size": 5,
       "disposition": {
@@ -124,8 +124,8 @@
     "format_long_name": "QuickTime / MOV",
     "start_time": "0.000000",
     "duration": "30.000000",
-    "size": "42460493",
-    "bit_rate": "11322798",
+    "size": "42460637",
+    "bit_rate": "11322836",
     "probe_score": 100,
     "tags": {
       "major_brand": "isom",
