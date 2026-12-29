@@ -77,8 +77,9 @@ def main() -> int:
             "source": item["source"], "kind": item["kind"],
         })
     zip_path = CPP / "whisper-bin-x64.zip"
-    with zipfile.ZipFile(zip_path) as zf:
-        zf.extractall(CPP)
+    if not (CPP / "Release" / "whisper-cli.exe").exists():
+        with zipfile.ZipFile(zip_path) as zf:
+            zf.extractall(CPP)
     (MODELS / "download_manifest.json").write_text(
         json.dumps({"policy": "Explicit consent-only acquisition; all inside m1/models/", "files": manifest},
                    indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

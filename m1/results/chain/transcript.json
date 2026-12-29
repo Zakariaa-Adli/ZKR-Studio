@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "engine": "faster-whisper-1.1.0(int8)",
+    "model": "faster-whisper-base",
+    "model_load_s": 1.983,
+    "language": "ar"
+  },
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 11.44,
+      "text": "ومه هزفة موظم لشارات يتم تبير"
+    },
+    {
+      "start": 11.44,
+      "end": 14.44,
+      "text": "ومه هزفة موظم لشارات يتم تبير"
+    }
+  ]
+}

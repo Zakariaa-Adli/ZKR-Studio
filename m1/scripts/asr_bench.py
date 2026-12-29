@@ -20,7 +20,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 OFFLINE_ENV = dict(os.environ)
 OFFLINE_ENV.update({"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",
-                    "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
+                    "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "PYTHONIOENCODING": "utf-8"})
 os.environ.update({"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",
                    "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
 
@@ -39,6 +39,7 @@ def transcribe_faster_whisper(model_dir: Path, wav: Path, lang: str) -> tuple[st
 
 
 def transcribe_whisper_cpp(bin_path: Path, model_path: Path, wav: Path, lang: str) -> tuple[str, dict]:
+    import time
     t0 = time.perf_counter()
     cmd = [str(bin_path), "-m", str(model_path), "-f", str(wav), "-l", lang if lang != "ary" else "ar",
            "-t", "6", "--no-timestamps", "--no-prints"]
@@ -58,9 +59,12 @@ def main() -> int:
     darija = [e for e in manifest["speech"] if e["transcript_kind"] != "exact"]
     results: dict = {"environment": {"offline_env": True, "cpu_threads": 6}, "runs": [], "qualitative": []}
 
-    fw_models = sorted(p.name for p in (MODELS / "faster-whisper").glob("*")) if (MODELS / "faster-whisper").exists() else []
-    cpp_bin = MODELS / "whisper.cpp" / "whisper-cli.exe"
+    fw_models = sorted(p.name for p in (MODELS / "faster-whisper").glob("*")
+                       if p.is_dir() and all((p / f).exists() for f in ("model.bin", "config.json", "tokenizer.json"))) \
+        if (MODELS / "faster-whisper").exists() else []
+    cpp_bin = MODELS / "whisper.cpp" / "Release" / "whisper-cli.exe"
     cpp_models = sorted(p.name for p in (MODELS / "whisper.cpp").glob("ggml-*.bin")) if (MODELS / "whisper.cpp").exists() else []
+    results["models"] = {"faster_whisper": fw_models, "whisper_cpp": cpp_models if cpp_bin.exists() else []}
 
     for name in fw_models:
         mdir = MODELS / "faster-whisper" / name

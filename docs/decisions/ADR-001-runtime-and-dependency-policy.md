@@ -21,7 +21,9 @@ The default system Python is 3.15.0, with a uv-managed 3.14.7 also present. New 
 
 ## Verified outcome
 
-`uv sync --locked` created `.venv` with Python 3.12.14 and 31 packages (including `faster-whisper==1.1.0`, `ctranslate2==4.9.5`, `onnxruntime==1.32.0`, `pyarrow==21.0.0`, `psutil==7.0.0`, `pytest==8.4.2`, `Pillow==11.3.0`) without touching system Python 3.15 or uv-managed 3.14.7. `npm install` installed `puppeteer-core@25.15.0` locally (25 packages).
+`uv sync --locked` created `.venv` with Python 3.12.14 and 35 packages (including `faster-whisper==1.1.0`, `ctranslate2==4.9.5`, `onnxruntime==1.32.0`, `pyarrow==21.0.0`, `psutil==7.0.0`, `pytest==8.4.2`, `Pillow==11.3.0`, plus explicitly pinned `requests==2.32.5`) without touching system Python 3.15 or uv-managed 3.14.7. `npm install` installed `puppeteer-core@25.15.0` locally (25 packages).
+
+**Spike findings (dependency compatibility):** `faster-whisper==1.1.0` imports `requests` at runtime but its resolved dependency set under `uv` did not include it (`ModuleNotFoundError` on first ASR smoke run) — fixed by pinning `requests==2.32.5`. Its `decode_audio()` calls `av.open(..., metadata_errors="ignore")`, which was removed in `av==19.1.0` (the unpinned resolver result) while `av==14.4.0` has no Python 3.12 Windows wheel (source build blocked by Application Control policy). Pinned **`av==16.1.0`** (cp312 win_amd64 wheel present, `metadata_errors` supported) and verified a real Arabic transcription. These findings justify an explicit upper bound on `av` and an import/decoding smoke test in CI.
 
 ## Consequences
 

@@ -5,7 +5,14 @@ m1/tools/
 m1/models/
 m1/cache/
 m1/fixtures/downloads/
+m1/fixtures/video/
+m1/fixtures/speech/
 m1/results/frames/
+m1/results/audio/*.wav
+m1/results/audio/*.mp4
+m1/results/chain/frames/
+m1/results/chain/*.wav
+m1/results/chain/*.mp4
 *.pyc
 __pycache__/
 .pytest_cache/

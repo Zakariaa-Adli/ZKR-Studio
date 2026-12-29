@@ -1,0 +1,104 @@
+{
+  "policy": "Explicit consent-only acquisition; all inside m1/models/",
+  "files": [
+    {
+      "file": "m1/models/whisper.cpp/whisper-bin-x64.zip",
+      "size_bytes": 9168428,
+      "sha256": "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b",
+      "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip",
+      "licence": "MIT",
+      "source": "ggml-org/whisper.cpp release b5907",
+      "kind": "binary"
+    },
+    {
+      "file": "m1/models/whisper.cpp/ggml-base-q5_1.bin",
+      "size_bytes": 59707625,
+      "sha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "ggerganov/whisper.cpp",
+      "kind": "model"
+    },
+    {
+      "file": "m1/models/whisper.cpp/ggml-small-q5_1.bin",
+      "size_bytes": 190085487,
+      "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "ggerganov/whisper.cpp",
+      "kind": "model"
+    },
+    {
+      "file": "m1/models/faster-whisper/faster-whisper-base/config.json",
+      "size_bytes": 2309,
+      "sha256": "56a6d8110d311f19c8f0471e562832c7527f146b567275bfca59fcf7c184da9a",
+      "url": "https://huggingface.co/Systran/faster-whisper-base/resolve/main/config.json",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "Systran/faster-whisper-base",
+      "kind": "model"
+    },
+    {
+      "file": "m1/models/faster-whisper/faster-whisper-base/model.bin",
+      "size_bytes": 145217532,
+      "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+      "url": "https://huggingface.co/Systran/faster-whisper-base/resolve/main/model.bin",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "Systran/faster-whisper-base",
+      "kind": "model"
+    },
+    {
+      "file": "m1/models/faster-whisper/faster-whisper-base/tokenizer.json",
+      "size_bytes": 2203239,
+      "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "url": "https://huggingface.co/Systran/faster-whisper-base/resolve/main/tokenizer.json",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "Systran/faster-whisper-base",
+      "kind": "model"
+    },
+    {
+      "file": "m1/models/faster-whisper/faster-whisper-base/vocabulary.txt",
+      "size_bytes": 459861,
+      "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+      "url": "https://huggingface.co/Systran/faster-whisper-base/resolve/main/vocabulary.txt",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "Systran/faster-whisper-base",
+      "kind": "model"
+    },
+    {
+      "file": "m1/models/faster-whisper/faster-whisper-small/config.json",
+      "size_bytes": 2370,
+      "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/config.json",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "Systran/faster-whisper-small",
+      "kind": "model"
+    },
+    {
+      "file": "m1/models/faster-whisper/faster-whisper-small/model.bin",
+      "size_bytes": 483546902,
+      "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/model.bin",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "Systran/faster-whisper-small",
+      "kind": "model"
+    },
+    {
+      "file": "m1/models/faster-whisper/faster-whisper-small/tokenizer.json",
+      "size_bytes": 2203239,
+      "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/tokenizer.json",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "Systran/faster-whisper-small",
+      "kind": "model"
+    },
+    {
+      "file": "m1/models/faster-whisper/faster-whisper-small/vocabulary.txt",
+      "size_bytes": 459861,
+      "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+      "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/vocabulary.txt",
+      "licence": "MIT (repo/model card); Whisper architecture weights by OpenAI (MIT)",
+      "source": "Systran/faster-whisper-small",
+      "kind": "model"
+    }
+  ]
+}

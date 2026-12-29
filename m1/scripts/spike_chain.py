@@ -30,7 +30,9 @@ MANIFEST = ROOT / "m1" / "fixtures" / "fixture_manifest.json"
 
 OFFLINE_ENV = dict(os.environ)
 OFFLINE_ENV.update({"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",
-                    "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
+                    "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "PYTHONIOENCODING": "utf-8"})
+os.environ.update({"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",
+                   "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "PYTHONIOENCODING": "utf-8"})
 
 
 def exec_measured(name: str, cmd, stages: dict, **kw) -> dict:
@@ -128,7 +130,7 @@ def main() -> int:
                     "model_load_s": load_s, "language": info.language}
         del model
     else:
-        r = exec_measured("asr", [str(MODELS / "whisper.cpp" / "whisper-cli.exe"),
+        r = exec_measured("asr", [str(MODELS / "whisper.cpp" / "Release" / "whisper-cli.exe"),
                                   "-m", str(MODELS / "whisper.cpp" / args.model),
                                   "-f", str(chain_audio), "-l", "ar", "-t", "6", "--no-prints"], stages)
         segments = [{"start": 0.0, "end": cut_plan["kept_total_s"], "text": r["stdout"].strip()}]
@@ -176,24 +178,28 @@ def main() -> int:
                                      "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(master)], stages)
 
     # 6. Chrome compositor frames (1080x1920, 30fps)
-    render = json.loads(exec_measured(
-        "chrome_render",
+    rc = run_measured(
         ["node", str(ROOT / "m1" / "bench-render" / "chain_render.js"),
          "--width", "1080", "--height", "1920", "--fps", "30",
          "--duration", f"{cut_plan['kept_total_s']:.3f}",
          "--timeline", str(CHAIN / "timeline_cards.json"), "--out", str(FRAMES)],
-        stages).stdout)
+        env=OFFLINE_ENV, timeout=1800)
+    stages["chrome_render"] = {k: rc[k] for k in ("returncode", "elapsed_s", "peak_rss_mb", "disk_delta_mb")}
+    if rc["returncode"] != 0:
+        raise RuntimeError(f"chrome_render failed: {rc['stderr'][-1000:]}")
+    render = json.loads(rc["stdout"].strip().splitlines()[-1])
 
     # 7. mux frames + master audio
     out_mp4 = CHAIN / "chain_output.mp4"
     exec_measured("encode_mux", ["ffmpeg", "-v", "error", "-y", "-framerate", "30",
                                  "-i", str(FRAMES / "%06d.jpg"), "-i", str(master),
-                                 "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264",
-                                 "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+                                 "-map", "0:v:0", "-map", "1:a:0",
+                                 "-vf", "scale=in_range=full:out_range=tv,format=yuv420p",
+                                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                                  "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                                  "-movflags", "+faststart", "-shortest", str(out_mp4)], stages)
 
-    # 8. QA: ffprobe, ebur128, minimal safe-zone pixel check (bottom 15%, sides 5%)
+    # 8. QA: ffprobe, ebur128, safe-zone pixel check (bottom 20%, sides 8%)
     p = json.loads(exec_measured("qa_ffprobe", ["ffprobe", "-v", "quiet", "-print_format", "json",
                                                 "-show_format", "-show_streams", str(out_mp4)], stages)["stdout"])
     e = exec_measured("qa_ebur128", ["ffmpeg", "-hide_banner", "-nostats", "-i", str(out_mp4),
@@ -201,7 +207,8 @@ def main() -> int:
     tail = e[e.rfind("Summary:"):]
     li = float(re.search(r"I:\s*(-?[\d.]+)\s*LUFS", tail).group(1))
     tp = float(re.search(r"Peak:\s*(-?[\d.]+)\s*dBFS", tail).group(1))
-    sample = sorted(FRAMES.glob("*.jpg"))[min(15, max(0, len(list(FRAMES.glob("*.jpg"))) - 1))]
+    frames_list = sorted(FRAMES.glob("*.jpg"))
+    sample = frames_list[min(15, max(0, len(frames_list) - 1))]
     im = Image.open(sample).convert("RGB")
     w, h = im.size
     bg = (7, 10, 15)
@@ -209,9 +216,10 @@ def main() -> int:
         crop = im.crop(box)
         return sum(1 for px in crop.getdata() if sum(abs(px[i] - bg[i]) for i in range(3)) > 60)
     safe = {
-        "preset": "m1-minimal (bottom 15%, left/right 5%)",
-        "bottom_danger_nonbg_px": danger_nonbg((0, int(h * 0.85), w, h)),
-        "side_danger_nonbg_px": danger_nonbg((0, 0, int(w * 0.05), h)) + danger_nonbg((int(w * 0.95), 0, w, h)),
+        "preset": "m1-reels-like (bottom 20%, left/right 8% from 25% height)",
+        "bottom_danger_nonbg_px": danger_nonbg((0, int(h * 0.80), w, h)),
+        "side_danger_nonbg_px": danger_nonbg((0, int(h * 0.25), int(w * 0.08), h)) +
+                                danger_nonbg((int(w * 0.92), int(h * 0.25), w, h)),
     }
     safe["pass"] = safe["bottom_danger_nonbg_px"] == 0 and safe["side_danger_nonbg_px"] == 0
 
@@ -231,7 +239,8 @@ def main() -> int:
         "assertions": {
             "offline_run": True,
             "mp4_verified": qa["video"]["width"] == 1080 and qa["video"]["height"] == 1920
-                            and qa["video"]["codec"] == "h264" and qa["audio"]["codec"] == "aac",
+                            and qa["video"]["codec"] == "h264" and qa["video"]["pix_fmt"] == "yuv420p"
+                            and qa["audio"]["codec"] == "aac",
             "silence_cut_found": len(silences) >= len(expected) - 1,
             "loudness_ok": abs(li + 14.0) <= 1.0 and tp <= -1.0,
             "safe_zone_ok": safe["pass"],

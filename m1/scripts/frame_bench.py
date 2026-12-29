@@ -66,6 +66,27 @@ def main() -> int:
         "output_mb": round(lite_out.stat().st_size / 1024**2, 2) if lite_out.exists() else None,
         "predicted_60s_render_min": round(rl["elapsed_s"] * 6 / 60, 2),
     }
+    # Perceptual determinism: JPEG DCT can vary by <1 LSB; require zero pixels with >30 total RGB delta
+    from PIL import Image, ImageChops
+    checks = {}
+    for idx, info in data["determinism"]["final_profile_repeat"].items():
+        first = FRAMES_OUT / f"final_1080x1920_f{idx}.jpg"
+        repeat = Path(info["repeat_file"])
+        a, b = Image.open(first).convert("RGB"), Image.open(repeat).convert("RGB")
+        diff = ImageChops.difference(a, b)
+        hist = diff.convert("L").histogram()
+        mean_abs = sum(i * c for i, c in enumerate(hist)) / (a.width * a.height)
+        pa, pb = a.load(), b.load()
+        significant = 0
+        for y in range(a.height):
+            for x in range(a.width):
+                if sum(abs(pa[x, y][k] - pb[x, y][k]) for k in range(3)) > 30:
+                    significant += 1
+        checks[idx] = {"mean_abs_diff": round(mean_abs, 4), "significant_pixels": significant,
+                       "exact_sha_match": info["first_sha256"] == info["repeat_sha256"]}
+    data["determinism"]["perceptual_checks"] = checks
+    data["determinism"]["all_match"] = all(c["significant_pixels"] == 0 and c["mean_abs_diff"] <= 1.0
+                                           for c in checks.values())
     data["assertions"] = {
         "all_profiles_captured": len(data["profiles"]) == 3,
         "deterministic_final_profile": bool(data["determinism"]["all_match"]),

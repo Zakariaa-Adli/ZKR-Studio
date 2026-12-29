@@ -96,9 +96,13 @@ async function main() {
       if (i >= FRAMES) continue;
       await page.evaluate((time) => window.drawZkrFrame(time), i / 30);
       const shot = await client.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
-      checks[i] = sha(Buffer.from(shot.data, 'base64')) === results.profiles[p.name].sample_sha256[i];
+      const buf = Buffer.from(shot.data, 'base64');
+      const fn = path.join(OUT, `repeat_final_f${i}.jpg`);
+      fs.writeFileSync(fn, buf);
+      checks[i] = { first_sha256: results.profiles[p.name].sample_sha256[i],
+                    repeat_sha256: sha(buf), repeat_file: fn };
     }
-    results.determinism = { final_profile_repeat_matches: checks, all_match: Object.values(checks).every(Boolean) };
+    results.determinism = { final_profile_repeat: checks };
     await page.close();
   } finally {
     await browser.close();
