@@ -9,10 +9,8 @@ Sources (all attributed in fixture_manifest.json):
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import subprocess
-import wave
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -41,13 +39,36 @@ def ffprobe(path: Path) -> dict:
 
 
 def wav_bytes_info(data: bytes) -> tuple[int, float]:
-    with wave.open(io.BytesIO(data), "rb") as w:
-        return w.getframerate(), w.getnframes() / w.getframerate()
+    """FLEURS ships 16 kHz IEEE-float WAV (format tag 3), unsupported by stdlib wave.
+    Parse RIFF header directly to get sample rate and duration."""
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise ValueError("not a RIFF WAVE")
+    sr = int.from_bytes(data[24:28], "little")
+    channels = int.from_bytes(data[22:24], "little")
+    bits = int.from_bytes(data[34:36], "little")
+    pos = 12
+    data_size = 0
+    while pos + 8 <= len(data):
+        cid = data[pos:pos + 4]
+        size = int.from_bytes(data[pos + 4:pos + 8], "little")
+        if cid == b"data":
+            data_size = size
+            break
+        pos += 8 + size + (size % 2)
+    frame_bytes = max(1, channels * (bits // 8))
+    return sr, data_size / frame_bytes / sr
 
 
 def write_wav16k(path: Path, data: bytes) -> None:
+    """Convert FLEURS float WAV to 16 kHz 16-bit PCM mono WAV via local FFmpeg."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    tmp = path.with_suffix(".raw.wav")
+    tmp.write_bytes(data)
+    try:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-ar", "16000",
+                        "-ac", "1", "-c:a", "pcm_s16le", str(path)], check=True)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def build_speech() -> list[dict]:

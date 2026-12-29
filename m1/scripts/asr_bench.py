@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import os
 import sys
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -22,30 +21,28 @@ OUT.mkdir(parents=True, exist_ok=True)
 OFFLINE_ENV = dict(os.environ)
 OFFLINE_ENV.update({"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",
                     "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
+os.environ.update({"HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9",
+                   "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
 
 
 def transcribe_faster_whisper(model_dir: Path, wav: Path, lang: str) -> tuple[str, dict]:
-    from faster_whisper import WhisperModel
-    t0 = time.perf_counter()
-    model = WhisperModel(str(model_dir), device="cpu", compute_type="int8", cpu_threads=6, local_files_only=True)
-    load_s = round(time.perf_counter() - t0, 3)
-    segments, info = model.transcribe(str(wav), language=lang if lang != "ary" else "ar", beam_size=5,
-                                      vad_filter=False, word_timestamps=True)
-    chunks = []
-    word_count = 0
-    for seg in segments:
-        chunks.append(seg.text.strip())
-        word_count += len(seg.words or [])
-    elapsed = round(time.perf_counter() - t0, 3)
-    return " ".join(chunks), {"model_load_s": load_s, "inference_s": elapsed,
-                              "detected_language": info.language, "word_timestamps": word_count}
+    worker = Path(__file__).resolve().parent / "asr_fw_worker.py"
+    r = run_measured([sys.executable, str(worker), "--model-dir", str(model_dir),
+                      "--wav", str(wav), "--lang", lang if lang != "ary" else "ar"],
+                     timeout=1800, env=OFFLINE_ENV)
+    if r["returncode"] != 0:
+        raise RuntimeError(f"faster-whisper worker failed: {r['stderr'][-600:]}")
+    meta = json.loads(r["stdout"].strip().splitlines()[-1])
+    meta["peak_rss_mb"] = r["peak_rss_mb"]
+    meta["disk_delta_mb"] = r["disk_delta_mb"]
+    return meta["text"], meta
 
 
 def transcribe_whisper_cpp(bin_path: Path, model_path: Path, wav: Path, lang: str) -> tuple[str, dict]:
     t0 = time.perf_counter()
     cmd = [str(bin_path), "-m", str(model_path), "-f", str(wav), "-l", lang if lang != "ary" else "ar",
            "-t", "6", "--no-timestamps", "--no-prints"]
-    p = run_measured(cmd, timeout=1800)
+    p = run_measured(cmd, timeout=1800, env=OFFLINE_ENV)
     elapsed = round(time.perf_counter() - t0, 3)
     if p["returncode"] != 0:
         raise RuntimeError(f"whisper.cpp failed: {p['stderr'][-600:]}")
