@@ -1,0 +1,9 @@
+{
+  "name": "zkr-studio-compositor",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Isolated Chrome CDP frame capture for ZKR Studio",
+  "dependencies": {
+    "puppeteer-core": "25.15.0"
+  }
+}

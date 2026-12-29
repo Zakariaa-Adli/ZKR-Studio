@@ -1,6 +1,7 @@
 # Isolated runtime environments and large binary artifacts
 .venv/
 m1/bench-render/node_modules/
+zkr/render/node_modules/
 m1/tools/
 m1/models/
 m1/cache/
