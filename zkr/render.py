@@ -45,7 +45,18 @@ def prepare_footage(pdir: Path, width: int, height: int, fps: int = 30) -> Path:
     src = source_path(pdir)
     expr = "+".join(f"between(t,{s:.3f},{e:.3f})" for s, e in plan["kept"])
     dst = pdir / "cache" / "footage_cut.mp4"
-    vf = (f"select='{expr}',setpts=N/({fps}*TB),"
+    # Optional face-aware crop runs BEFORE select/setpts so its keyframe t uses source time.
+    crop_prefix = ""
+    reframe_file = pdir / "edit" / "reframe.json"
+    if reframe_file.is_file():
+        from .m5.reframe import crop_expressions
+        rf = read_json(reframe_file)
+        if rf.get("enabled") and rf.get("keyframes"):
+            x_expr, y_expr = crop_expressions(rf)
+            cw, ch = int(rf["keyframes"][0]["w"]), int(rf["keyframes"][0]["h"])
+            crop_prefix = f"crop={cw}:{ch}:x='{x_expr}':y='{y_expr}',"
+    vf = (crop_prefix +
+          f"select='{expr}',setpts=N/({fps}*TB),"
           f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
           f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=#070A0F,format=yuv420p")
     _checked(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-an", "-vf", vf,
