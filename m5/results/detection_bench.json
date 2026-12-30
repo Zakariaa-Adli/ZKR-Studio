@@ -1,0 +1,116 @@
+{
+  "ada_lovelace.jpg@320": {
+    "orig": [
+      2439,
+      3504
+    ],
+    "detection_size": [
+      223,
+      320
+    ],
+    "mean_ms": 60.5,
+    "fps": 16.5,
+    "score": 0.911,
+    "box_orig_px": [
+      1052.8,
+      664.3,
+      385.4,
+      493.4
+    ]
+  },
+  "ada_lovelace.jpg@640": {
+    "orig": [
+      2439,
+      3504
+    ],
+    "detection_size": [
+      445,
+      640
+    ],
+    "mean_ms": 27.7,
+    "fps": 36.2,
+    "score": 0.927,
+    "box_orig_px": [
+      1091.3,
+      650.9,
+      357.1,
+      506.2
+    ]
+  },
+  "ada_lovelace.jpg@960": {
+    "orig": [
+      2439,
+      3504
+    ],
+    "detection_size": [
+      668,
+      960
+    ],
+    "mean_ms": 165.0,
+    "fps": 6.1,
+    "score": 0.916,
+    "box_orig_px": [
+      1084.5,
+      677.3,
+      345.4,
+      450.5
+    ]
+  },
+  "marie_curie.jpg@320": {
+    "orig": [
+      1460,
+      1984
+    ],
+    "detection_size": [
+      235,
+      320
+    ],
+    "mean_ms": 6.6,
+    "fps": 152.7,
+    "score": 0.929,
+    "box_orig_px": [
+      410.5,
+      474.6,
+      573.1,
+      721.9
+    ]
+  },
+  "marie_curie.jpg@640": {
+    "orig": [
+      1460,
+      1984
+    ],
+    "detection_size": [
+      471,
+      640
+    ],
+    "mean_ms": 137.1,
+    "fps": 7.3,
+    "score": 0.937,
+    "box_orig_px": [
+      422.4,
+      482.2,
+      547.1,
+      721.6
+    ]
+  },
+  "marie_curie.jpg@960": {
+    "orig": [
+      1460,
+      1984
+    ],
+    "detection_size": [
+      706,
+      960
+    ],
+    "mean_ms": 37.9,
+    "fps": 26.4,
+    "score": 0.933,
+    "box_orig_px": [
+      397.7,
+      477.5,
+      601.5,
+      746.5
+    ]
+  }
+}

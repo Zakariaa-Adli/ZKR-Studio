@@ -16,6 +16,7 @@ dependencies = [
   "python-multipart==0.0.20",
   "httpx==0.28.1",
   "mcp==2.4.1",
+  "opencv-python-headless==5.1.0.95",
 ]
 
 [project.optional-dependencies]
