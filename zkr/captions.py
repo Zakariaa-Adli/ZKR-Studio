@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .contracts import SCHEMA_VERSION, srt_timestamp, validate_captions
-from .project import append_provenance, push_undo, read_json, set_status, undo, write_json
+from .project import append_provenance, push_undo, read_json, redo, set_status, undo, write_json
 
 ARABIC = re.compile(r"[\u0600-\u06ff]")
 
