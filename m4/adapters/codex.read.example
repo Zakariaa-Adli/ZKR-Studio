@@ -1,0 +1,6 @@
+[mcp_servers.zkr]
+command = "<ZKR_VENV_PYTHON>"
+args = ["-m", "zkr.mcp"]
+
+[mcp_servers.zkr.env]
+ZKR_MCP_PERMISSIONS = "read"

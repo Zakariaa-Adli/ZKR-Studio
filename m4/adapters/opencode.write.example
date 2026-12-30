@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "zkr": {
+        "type": "local",
+        "command": [
+          "<ZKR_VENV_PYTHON>",
+          "-m",
+          "zkr.mcp"
+        ],
+        "environment": {
+          "ZKR_MCP_PERMISSIONS": "write"
+        }
+      }
+    }
+  }
+}

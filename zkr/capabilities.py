@@ -1,0 +1,198 @@
+"""Versioned ZKR Studio capability manifest — single contract for CLI, API and MCP (ADR-008)."""
+from __future__ import annotations
+
+import jsonschema
+
+MANIFEST_VERSION = "1.0.0"
+PROTOCOL_VERSION = "2025-06-18"
+API_VERSION = "v1"
+ERROR_CODES = ("E_SCHEMA", "E_PERMISSION", "E_NOT_FOUND", "E_LOCKED",
+               "E_JOB_ACTIVE", "E_PATH", "E_MEDIA", "E_CONTRACT", "E_INTERNAL")
+
+
+def obj(props: dict, required: list[str] | None = None) -> dict:
+    return {"type": "object", "properties": props, "required": required or [],
+            "additionalProperties": False}
+
+
+S_STR = {"type": "string", "minLength": 1}
+S_OPT_STR = {"type": ["string", "null"]}
+S_NUM = {"type": "number", "minimum": 0}
+S_INT = {"type": "integer", "minimum": 0}
+S_BOOL = {"type": "boolean"}
+S_DICT = {"type": "object"}
+S_LIST = {"type": "array"}
+PID = {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"}
+
+COMMON_ERRORS = list(ERROR_CODES)
+READ_ERRORS = ["E_SCHEMA", "E_NOT_FOUND", "E_PATH", "E_INTERNAL"]
+
+
+def _cap(cid: str, title: str, permission: str, resource: str, inp: dict, out: dict | None = None,
+         errors: list[str] | None = None, timeout_s: int = 60, formats: list[str] | None = None) -> dict:
+    return {
+        "id": cid, "title": title, "permission": permission, "resource": resource,
+        "input_schema": inp, "output_schema": out or obj({}),
+        "error_codes": errors or (READ_ERRORS if permission == "read" else COMMON_ERRORS),
+        "timeout_s": timeout_s, "supported_formats": formats or [],
+    }
+
+
+CAPABILITIES: dict[str, dict] = {
+    # --- read-only default surface ---
+    "health": _cap("health", "Local service health", "read", "instant", obj({}),
+                   obj({"status": S_STR, "offline": S_BOOL, "workspace": S_STR}), timeout_s=10),
+    "capabilities": _cap("capabilities", "Capability manifest", "read", "instant", obj({}),
+                         obj({"manifest_version": S_STR, "capabilities": S_LIST}), timeout_s=10),
+    "licences": _cap("licences", "Licence registry", "read", "instant", obj({}),
+                     obj({"registry": S_STR, "model_manifest": S_STR}), timeout_s=10),
+    "projects_list": _cap("projects_list", "List projects", "read", "instant", obj({}),
+                          obj({"projects": S_LIST}), timeout_s=15),
+    "project_get": _cap("project_get", "Project document", "read", "instant",
+                        obj({"project_id": PID}, ["project_id"]),
+                        obj({"project": S_DICT}), timeout_s=15),
+    "project_state": _cap("project_state", "Aggregated project state", "read", "instant",
+                          obj({"project_id": PID}, ["project_id"]),
+                          obj({"state": S_DICT}), timeout_s=20),
+    "captions_get": _cap("captions_get", "Caption cards", "read", "instant",
+                         obj({"project_id": PID}, ["project_id"]),
+                         obj({"captions": S_DICT}), timeout_s=15),
+    "job_status": _cap("job_status", "Job status and ownership", "read", "instant",
+                       obj({"project_id": PID, "job_id": S_STR}, ["project_id"]),
+                       obj({"job": S_DICT}), timeout_s=15),
+    "qa_get": _cap("qa_get", "Latest QA report", "read", "instant",
+                   obj({"project_id": PID}, ["project_id"]),
+                   obj({"qa": S_DICT}), timeout_s=15),
+    "lock_status": _cap("lock_status", "Project lock holder and expiry", "read", "instant",
+                        obj({"project_id": PID}, ["project_id"]),
+                        obj({"lock": S_DICT}), timeout_s=10),
+
+    # --- explicit write surface (requires permission opt-in) ---
+    "project_create": _cap("project_create", "Create project", "write", "instant",
+                           obj({"name": S_STR, "aspect": S_STR, "language": S_STR,
+                                "style": S_STR, "safe_zone": S_STR}, ["name"]),
+                           obj({"project": S_DICT, "path": S_STR}), timeout_s=30),
+    "project_patch": _cap("project_patch", "Update project settings", "write", "instant",
+                          obj({"project_id": PID, "name": S_STR, "language": S_STR,
+                               "style": S_STR, "safe_zone": S_STR,
+                               "initial_prompt": {"type": ["string", "null"]}}, ["project_id"]),
+                          obj({"project": S_DICT}), timeout_s=30),
+    "media_import": _cap("media_import", "Import local media into a project", "write", "instant",
+                         obj({"project_id": PID, "path": S_STR}, ["project_id", "path"]),
+                         obj({"source": S_DICT}), timeout_s=300,
+                         formats=[".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v",
+                                  ".wav", ".mp3", ".m4a", ".flac", ".ogg"]),
+    "probe": _cap("probe", "Probe media streams", "write", "job",
+                  obj({"project_id": PID}, ["project_id"]), obj({"probe": S_DICT}), timeout_s=120),
+    "plan_cut": _cap("plan_cut", "Detect silence and build cut plan", "write", "job",
+                     obj({"project_id": PID, "threshold_db": {"type": "number"},
+                          "min_silence_s": {"type": "number", "minimum": 0.05}}, ["project_id"]),
+                     obj({"cut_plan": S_DICT}), timeout_s=180),
+    "extract_audio": _cap("extract_audio", "Extract cut-timeline audio", "write", "job",
+                          obj({"project_id": PID}, ["project_id"]),
+                          obj({"wav": S_STR}), timeout_s=180),
+    "proxy": _cap("proxy", "Build low-resolution proxy", "write", "job",
+                  obj({"project_id": PID}, ["project_id"]), obj({"proxy": S_STR}), timeout_s=300),
+    "transcribe": _cap("transcribe", "Offline ASR transcription", "write", "job",
+                       obj({"project_id": PID, "engine": S_STR, "model": S_STR,
+                            "language": S_STR, "initial_prompt": S_OPT_STR}, ["project_id"]),
+                       obj({"transcript": S_DICT}), timeout_s=1800),
+    "captions_build": _cap("captions_build", "Generate caption cards", "write", "job",
+                           obj({"project_id": PID, "max_words": S_INT,
+                                "max_chars": S_INT, "max_gap_s": S_NUM}, ["project_id"]),
+                           obj({"captions": S_DICT}), timeout_s=120),
+    "caption_add": _cap("caption_add", "Add a caption card", "write", "instant",
+                        obj({"project_id": PID, "s": S_NUM, "e": S_NUM, "text": S_STR},
+                            ["project_id", "s", "e", "text"]),
+                        obj({"captions": S_DICT}), timeout_s=30),
+    "caption_edit": _cap("caption_edit", "Edit caption text and timing", "write", "instant",
+                         obj({"project_id": PID, "card_id": S_STR, "text": S_STR,
+                              "s": S_NUM, "e": S_NUM}, ["project_id", "card_id"]),
+                         obj({"captions": S_DICT}), timeout_s=30),
+    "caption_delete": _cap("caption_delete", "Delete a caption card", "write", "instant",
+                           obj({"project_id": PID, "card_id": S_STR}, ["project_id", "card_id"]),
+                           obj({"captions": S_DICT}), timeout_s=30),
+    "caption_split": _cap("caption_split", "Split a caption card", "write", "instant",
+                          obj({"project_id": PID, "card_id": S_STR,
+                               "fraction": {"type": "number", "minimum": 0.1, "maximum": 0.9}},
+                              ["project_id", "card_id"]),
+                          obj({"captions": S_DICT}), timeout_s=30),
+    "caption_merge": _cap("caption_merge", "Merge with next caption", "write", "instant",
+                          obj({"project_id": PID, "card_id": S_STR}, ["project_id", "card_id"]),
+                          obj({"captions": S_DICT}), timeout_s=30),
+    "captions_undo": _cap("captions_undo", "Undo caption edit", "write", "instant",
+                          obj({"project_id": PID}, ["project_id"]),
+                          obj({"undone": S_BOOL}), timeout_s=30),
+    "captions_redo": _cap("captions_redo", "Redo caption edit", "write", "instant",
+                          obj({"project_id": PID}, ["project_id"]),
+                          obj({"redone": S_BOOL}), timeout_s=30),
+    "style_set": _cap("style_set", "Set caption style, safe zone and position", "write", "instant",
+                      obj({"project_id": PID, "style": S_STR, "safe_zone": S_STR,
+                           "position": obj({"margin_x": S_NUM, "bottom": S_NUM})}, ["project_id"]),
+                      obj({"captions": S_DICT, "project": S_DICT}), timeout_s=30),
+    "audio_master": _cap("audio_master", "Audio cleanup and loudness master", "write", "job",
+                         obj({"project_id": PID}, ["project_id"]),
+                         obj({"audio_report": S_DICT}), timeout_s=600),
+    "preview_render": _cap("preview_render", "Render preview contact sheet", "write", "job",
+                           obj({"project_id": PID, "samples": S_INT}, ["project_id"]),
+                           obj({"preview": S_DICT}), timeout_s=600),
+    "render_final": _cap("render_final", "Render final 1080x1920 MP4", "write", "job",
+                         obj({"project_id": PID, "width": S_INT, "height": S_INT,
+                              "fps": S_INT, "preset": S_STR, "crf": S_INT}, ["project_id"]),
+                         obj({"render": S_DICT}), timeout_s=3600),
+    "export_subtitles": _cap("export_subtitles", "Export SRT and TXT", "write", "instant",
+                             obj({"project_id": PID}, ["project_id"]),
+                             obj({"srt": S_STR, "txt": S_STR}), timeout_s=60),
+    "qa_run": _cap("qa_run", "Run final MP4 QA", "write", "instant",
+                   obj({"project_id": PID}, ["project_id"]),
+                   obj({"qa": S_DICT}), timeout_s=300),
+    "pipeline_run": _cap("pipeline_run", "Run full offline pipeline", "write", "job",
+                         obj({"project_id": PID, "engine": S_STR, "model": S_STR,
+                              "language": S_STR, "width": S_INT, "height": S_INT,
+                              "fps": S_INT, "preset": S_STR, "crf": S_INT}, ["project_id"]),
+                         obj({"qa": S_DICT, "exports": S_DICT}), timeout_s=3600),
+    "lock_release": _cap("lock_release", "Recover stale project lock", "write", "instant",
+                         obj({"project_id": PID, "force": S_BOOL}, ["project_id"]),
+                         obj({"released": S_BOOL}), timeout_s=15),
+}
+
+CAPABILITY_MANIFEST = {
+    "manifest_version": MANIFEST_VERSION,
+    "protocol_version": PROTOCOL_VERSION,
+    "api_version": API_VERSION,
+    "transport": "stdio",
+    "read_only_by_default": True,
+    "destructive_tools_exposed": False,
+    "error_codes": list(ERROR_CODES),
+    "capabilities": CAPABILITIES,
+}
+
+
+def validate_manifest(manifest: dict = CAPABILITY_MANIFEST) -> dict:
+    """Validate manifest structure and every capability's JSON Schema."""
+    assert manifest["manifest_version"] == MANIFEST_VERSION
+    assert manifest["protocol_version"] == PROTOCOL_VERSION
+    for cid, cap in manifest["capabilities"].items():
+        assert cap["id"] == cid
+        assert cap["permission"] in ("read", "write")
+        assert cap["resource"] in ("instant", "job")
+        assert cap["timeout_s"] > 0
+        jsonschema.Draft202012Validator.check_schema(cap["input_schema"])
+        jsonschema.Draft202012Validator.check_schema(cap["output_schema"])
+        for code in cap["error_codes"]:
+            assert code in ERROR_CODES
+    return manifest
+
+
+def validate_input(capability_id: str, args: dict) -> dict:
+    cap = CAPABILITIES.get(capability_id)
+    if not cap:
+        raise KeyError(capability_id)
+    jsonschema.validate(args, cap["input_schema"])
+    return args
+
+
+def validate_output(capability_id: str, result: dict) -> dict:
+    cap = CAPABILITIES[capability_id]
+    jsonschema.validate(result, cap["output_schema"])
+    return result

@@ -6,7 +6,7 @@ import json
 import os
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .contracts import SCHEMA_VERSION, slugify, validate_project, validate_source
@@ -131,25 +131,94 @@ def append_provenance(pdir: Path, event: dict) -> None:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
-@contextlib.contextmanager
-def project_lock(pdir: Path, owner: str = "zkr-cli"):
+class ProjectLockedError(RuntimeError):
+    """Structured cross-process lock conflict (M4, ADR-008)."""
+
+    def __init__(self, info: dict):
+        self.info = info
+        super().__init__(
+            f"E_LOCKED: project locked by {info.get('owner', 'unknown')} "
+            f"(PID {info.get('pid')}, mode={info.get('mode', 'write')}, "
+            f"expires={info.get('expires_at')}). Wait or run 'zkr lock status <project>'."
+        )
+
+
+LOCK_TTL_WRITE_S = 1800
+LOCK_TTL_READ_S = 300
+
+
+def lock_status(pdir: Path) -> dict | None:
     pdir = Path(pdir).resolve()
     lock = pdir / ".zkr.lock"
-    if lock.exists():
-        try:
-            info = json.loads(lock.read_text(encoding="utf-8"))
-            pid = int(info.get("pid", -1))
-            alive = _pid_alive(pid)
-        except Exception:  # noqa: BLE001
-            alive = False
-        if alive:
-            raise RuntimeError(f"Project is locked by {info.get('owner', 'unknown')} (PID {pid})")
-        lock.unlink(missing_ok=True)
-    lock.write_text(json.dumps({"pid": os.getpid(), "owner": owner, "at": utc_now()}), encoding="utf-8")
+    if not lock.is_file():
+        return None
     try:
-        yield
+        info = json.loads(lock.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {"corrupt": True, "path": str(lock)}
+    expires = info.get("expires_at")
+    stale = not _pid_alive(int(info.get("pid", -1)))
+    if not stale and expires:
+        try:
+            from datetime import datetime
+            stale = datetime.now(timezone.utc) > datetime.fromisoformat(expires)
+        except Exception:  # noqa: BLE001
+            stale = False
+    return {**info, "stale": stale}
+
+
+def release_lock(pdir: Path, force: bool = False) -> bool:
+    pdir = Path(pdir).resolve()
+    lock = pdir / ".zkr.lock"
+    info = lock_status(pdir)
+    if not info:
+        return False
+    if not force and not info.get("stale"):
+        raise ProjectLockedError(info)
+    lock.unlink(missing_ok=True)
+    return True
+
+
+@contextlib.contextmanager
+def project_lock(pdir: Path, owner: str = "zkr-cli", mode: str = "write",
+                 operation: str = "", ttl_s: int | None = None, force: bool = False):
+    """Atomic cross-process file lock with lease expiry and verified ownership (ADR-008)."""
+    pdir = Path(pdir).resolve()
+    lock = pdir / ".zkr.lock"
+    if mode not in ("read", "write"):
+        raise ValueError("lock mode must be read or write")
+    if force:
+        release_lock(pdir, force=True)
+    ttl = int(ttl_s if ttl_s is not None else (LOCK_TTL_WRITE_S if mode == "write" else LOCK_TTL_READ_S))
+    token = uuid.uuid4().hex
+    now = datetime.now(timezone.utc)
+    info = {"pid": os.getpid(), "owner": owner, "mode": mode, "operation": operation,
+            "token": token, "started_at": now.isoformat(timespec="seconds"),
+            "expires_at": (now + timedelta(seconds=ttl)).isoformat(timespec="seconds")}
+    payload = json.dumps(info).encode("utf-8")
+    for attempt in range(2):
+        try:
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+            try:
+                os.write(fd, payload)
+            finally:
+                os.close(fd)
+            break
+        except FileExistsError:
+            cur = lock_status(pdir)
+            if cur and (cur.get("stale") or cur.get("corrupt")):
+                lock.unlink(missing_ok=True)
+                continue
+            raise ProjectLockedError(cur or {"owner": "unknown"})
+    try:
+        yield info
     finally:
-        lock.unlink(missing_ok=True)
+        try:
+            current = json.loads(lock.read_text(encoding="utf-8"))
+            if current.get("token") == token:
+                lock.unlink(missing_ok=True)
+        except (FileNotFoundError, ValueError, OSError):
+            pass
 
 
 def _pid_alive(pid: int) -> bool:

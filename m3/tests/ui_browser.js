@@ -46,7 +46,9 @@ const errors = [];
     const live = await page.evaluate(() => document.querySelector('#stageCaption').textContent);
 
     // Save via real button, then undo and redo via toolbar buttons
+    const saveResp = page.waitForResponse(r => r.url().includes('/captions/') && r.request().method() === 'PATCH');
     await page.click('[data-action="cap-save"]');
+    await saveResp;
     await page.waitForFunction(() => document.querySelector('#capText').value === 'تجربة تحرير مباشر');
     await page.click('#btnUndo');
     await page.waitForFunction(() => document.querySelector('#capText').value !== 'تجربة تحرير مباشر');

@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
-from . import asr, audio, captions, media, qa, render, style
-from .project import create_project, list_projects, open_project, project_lock
+from . import asr, audio, captions, media, qa, render, services, style
+from .capabilities import CAPABILITY_MANIFEST, CAPABILITIES
+from .project import create_project, list_projects, lock_status, open_project, project_lock, release_lock
 
 EXIT_OK = 0
 EXIT_CONTRACT = 2
@@ -108,6 +110,28 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("qa").add_argument("project")
 
+    cap = sub.add_parser("capabilities")
+    cap.add_argument("--id", help="show one capability schema")
+
+    call = sub.add_parser("call")
+    call.add_argument("capability")
+    call.add_argument("--input", default="{}", help="JSON object of capability arguments")
+
+    ad = sub.add_parser("adapters")
+    ad.add_argument("action", choices=["list", "generate"])
+    ad.add_argument("agent", nargs="?", choices=["opencode", "claude", "codex", "gemini"])
+    ad.add_argument("--python", help="path to the isolated .venv Python executable")
+    ad.add_argument("--permissions", choices=["read", "write"], default="read")
+    ad.add_argument("--workspace")
+    ad.add_argument("--output")
+
+    lk = sub.add_parser("lock")
+    lks = lk.add_subparsers(dest="action", required=True)
+    lks.add_parser("status").add_argument("project")
+    lr = lks.add_parser("release")
+    lr.add_argument("project")
+    lr.add_argument("--force", action="store_true")
+
     pipe = sub.add_parser("pipe")
     pipe.add_argument("--name", required=True)
     pipe.add_argument("--source", required=True)
@@ -130,6 +154,58 @@ def run(args: argparse.Namespace) -> int:
     cmd = args.command
     j = args.json
     try:
+        if cmd == "capabilities":
+            if args.id:
+                if args.id not in CAPABILITIES:
+                    return _fail(f"Unknown capability: {args.id}")
+                _emit(CAPABILITIES[args.id], j)
+            else:
+                _emit(CAPABILITY_MANIFEST, j)
+            return EXIT_OK
+
+        if cmd == "call":
+            try:
+                payload = json.loads(args.input)
+                if not isinstance(payload, dict):
+                    raise ValueError("--input must be a JSON object")
+                result = services.invoke(args.capability, payload,
+                                         owner=f"zkr-cli:{os.getpid()}", permission="write")
+                _emit(result, j)
+                return EXIT_OK
+            except services.CapabilityError as exc:
+                _emit(exc.to_dict(), True) if j else None
+                return _fail(exc.message, EXIT_CONTRACT if exc.code in ("E_SCHEMA", "E_PERMISSION", "E_PATH") else EXIT_DEPENDENCY)
+            except ValueError as exc:
+                return _fail(str(exc), EXIT_CONTRACT)
+
+        if cmd == "adapters":
+            from . import adapters
+            if args.action == "list":
+                _emit({"agents": list(adapters.AGENTS), "default_paths": adapters.DEFAULT_PATHS}, j)
+                return EXIT_OK
+            if not args.agent:
+                return _fail("Specify an agent: opencode | claude | codex | gemini")
+            text = adapters.generate(args.agent, args.python, args.permissions, args.workspace)
+            if args.output:
+                dst = Path(args.output).expanduser()
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_text(text, encoding="utf-8")
+                _emit({"agent": args.agent, "path": str(dst), "permissions": args.permissions}, j)
+            else:
+                print(text, end="")
+            return EXIT_OK
+
+        if cmd == "lock":
+            pdir = open_project(args.project)
+            if args.action == "status":
+                _emit({"lock": lock_status(pdir) or {}}, j)
+                return EXIT_OK
+            try:
+                _emit({"released": release_lock(pdir, force=args.force)}, j)
+                return EXIT_OK
+            except services.ProjectLockedError as exc:
+                return _fail(str(exc), EXIT_LOCKED)
+
         if cmd == "project":
             if args.action == "create":
                 pdir = create_project(args.name, args.workspace, args.source,

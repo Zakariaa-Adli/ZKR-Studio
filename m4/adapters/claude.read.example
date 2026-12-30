@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "zkr": {
+      "type": "stdio",
+      "command": "<ZKR_VENV_PYTHON>",
+      "args": [
+        "-m",
+        "zkr.mcp"
+      ],
+      "env": {
+        "ZKR_MCP_PERMISSIONS": "read"
+      }
+    }
+  }
+}

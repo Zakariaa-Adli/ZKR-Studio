@@ -31,6 +31,15 @@
     {"name": "ggml-org/whisper.cpp", "version": "release b5907 (win-x64 CPU)", "licence": "MIT", "source_url": "https://github.com/ggml-org/whisper.cpp", "usage": "ASR engine candidate (binary)", "verified_date": "2026-12-29"},
     {"name": "ggerganov/whisper.cpp models", "version": "ggml-base-q5_1.bin, ggml-small-q5_1.bin", "licence": "MIT (repo/model card); Whisper weights OpenAI MIT", "source_url": "https://huggingface.co/ggerganov/whisper.cpp", "usage": "ASR model weights", "verified_date": "2026-12-29"},
     {"name": "Systran/faster-whisper models", "version": "faster-whisper-base, faster-whisper-small", "licence": "MIT (repo/model card); Whisper weights OpenAI MIT", "source_url": "https://huggingface.co/Systran/faster-whisper-base", "usage": "ASR model weights", "verified_date": "2026-12-29"},
-    {"name": "fastapi / uvicorn / pywebview", "version": "0.115.12 / 0.35.0 / 6.1 (lockfile only, not installed in M1)", "licence": "MIT / BSD-3-Clause / BSD-3-Clause", "source_url": "https://github.com/fastapi/fastapi", "usage": "future shell extras", "verified_date": "2026-12-29"}
+    {"name": "fastapi / uvicorn / pywebview", "version": "0.115.12 / 0.35.0 / 6.1 (lockfile only, not installed in M1)", "licence": "MIT / BSD-3-Clause / BSD-3-Clause", "source_url": "https://github.com/fastapi/fastapi", "usage": "future shell extras", "verified_date": "2026-12-29"},
+    {"name": "mcp (official Python SDK)", "version": "2.4.1", "licence": "MIT", "source_url": "https://github.com/modelcontextprotocol/python-sdk", "usage": "M4 MCP stdio server", "verified_date": "2026-12-30"},
+    {"name": "mcp-types", "version": "2.4.1", "licence": "MIT", "source_url": "https://github.com/modelcontextprotocol/python-sdk", "usage": "M4 MCP protocol types", "verified_date": "2026-12-30"},
+    {"name": "jsonschema", "version": "4.26.0", "licence": "MIT", "source_url": "https://github.com/python-jsonschema/jsonschema", "usage": "capability manifest validation", "verified_date": "2026-12-30"},
+    {"name": "PyJWT", "version": "2.15.1", "licence": "MIT", "source_url": "https://github.com/jpadilla/pyjwt", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
+    {"name": "cryptography", "version": "51.0.1", "licence": "Apache-2.0 OR BSD-3-Clause", "source_url": "https://github.com/pyca/cryptography", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
+    {"name": "pywin32", "version": "312", "licence": "PSF-2.0", "source_url": "https://github.com/mhammond/pywin32", "usage": "mcp SDK Windows transitive", "verified_date": "2026-12-30"},
+    {"name": "opentelemetry-api", "version": "1.46.2", "licence": "Apache-2.0", "source_url": "https://github.com/open-telemetry/opentelemetry-python", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
+    {"name": "attrs / referencing / sse-starlette", "version": "26.1.0 / 0.37.0 / 3.0.3", "licence": "MIT / MIT / BSD-3-Clause", "source_url": "https://github.com/python-attrs/attrs", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
+    {"name": "pydantic / starlette / python-multipart", "version": "2.14.4 / 0.46.2 / 0.0.20", "licence": "MIT / BSD-3-Clause / Apache-2.0", "source_url": "https://github.com/pydantic/pydantic", "usage": "M3/M4 API", "verified_date": "2026-12-30"}
   ]
 }

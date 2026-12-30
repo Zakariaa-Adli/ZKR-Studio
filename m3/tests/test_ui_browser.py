@@ -71,6 +71,11 @@ def test_desktop_ui_interactions(tmp_path):
         r = subprocess.run(["node", str(ROOT / "m3" / "tests" / "ui_browser.js"),
                             "--url", url, "--out", str(SHOTS)],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+        if r.returncode != 0:
+            from zkr.project import lock_status
+            for d in tmp_path.iterdir():
+                if d.is_dir() and (d / '.zkr.lock').exists():
+                    print('LOCK_DEBUG:', d.name, lock_status(d))
         assert r.returncode == 0, r.stdout + "\n" + r.stderr
         data = json.loads(r.stdout.strip())
         assert data["errors"] == [], data["errors"]
