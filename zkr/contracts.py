@@ -129,7 +129,7 @@ def validate_captions(doc: dict) -> dict:
     _str(doc.get("style"), "style")
     _str(doc.get("safe_zone"), "safe_zone")
     cards = doc.get("cards", [])
-    _require(isinstance(cards, list) and cards, "cards must be a non-empty list")
+    _require(isinstance(cards, list), "cards must be a list")
     ids = set()
     for c in cards:
         _str(c.get("id"), "card.id")

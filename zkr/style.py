@@ -89,7 +89,8 @@ def safe_zone_check_overlay(overlay_png: Path, preset: str, overlay_y: int,
             "pass": sum(counts.values()) == 0}
 
 
-def scene_html(cards: list[dict], style_id: str, safe_zone: str, transparent: bool = False) -> str:
+def scene_html(cards: list[dict], style_id: str, safe_zone: str, transparent: bool = False,
+               position: dict | None = None) -> str:
     """Generate an original, pure frame(t) HTML compositor scene (no wall-clock animation)."""
     if style_id not in STYLES:
         raise ValueError(f"Unknown style: {style_id}")
@@ -103,6 +104,11 @@ def scene_html(cards: list[dict], style_id: str, safe_zone: str, transparent: bo
     # Safe-zone preset constrains caption margins; no web fonts or network requests.
     margin_x = max(s["margin_x"], z["side_x"] + 0.02)
     bottom = max(s["bottom"], z["bottom"] + 0.02)
+    if position:
+        if position.get("margin_x") is not None:
+            margin_x = min(0.30, max(z["side_x"] + 0.02, float(position["margin_x"])))
+        if position.get("bottom") is not None:
+            bottom = min(0.70, max(z["bottom"] + 0.02, float(position["bottom"])))
     bg = "transparent" if transparent else TOKENS["bg"]
     return f"""<!doctype html>
 <html lang="ar" dir="rtl">
