@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZKR Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">الانتقال إلى مساحة العمل · Skip to workspace</a>
+<div class="shell">
+  <header class="toolbar">
+    <div class="brand" aria-label="ZKR Studio">ZKR <span>STUDIO</span></div>
+    <div class="toolbar-project" id="toolbarProject">لا يوجد مشروع مفتوح</div>
+    <div class="toolbar-status" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText">جاهز · Ready</span></div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn icon-only ghost" id="btnUndo" aria-label="تراجع · Undo" title="Undo"></button>
+      <button type="button" class="btn icon-only ghost" id="btnRedo" aria-label="إعادة · Redo" title="Redo"></button>
+      <button type="button" class="btn primary" id="btnPrimary">معالجة · Process</button>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="rail" aria-label="أقسام الاستوديو · Studio sections">
+      <div class="rail-label">مساحة العمل · WORKSPACE</div>
+      <button type="button" class="nav-item" data-view="projects" aria-current="page"><span class="icon" data-icon="folder"></span><span class="label">المشاريع · Projects</span></button>
+      <button type="button" class="nav-item" data-view="media"><span class="icon" data-icon="film"></span><span class="label">الوسائط والخط الزمني</span></button>
+      <button type="button" class="nav-item" data-view="captions"><span class="icon" data-icon="caption"></span><span class="label">الترجمة · Captions</span></button>
+      <button type="button" class="nav-item" data-view="pipeline"><span class="icon" data-icon="steps"></span><span class="label">المعالجة · Pipeline</span></button>
+      <button type="button" class="nav-item" data-view="export"><span class="icon" data-icon="export"></span><span class="label">التصدير · Export</span></button>
+      <button type="button" class="nav-item" data-view="settings"><span class="icon" data-icon="settings"></span><span class="label">الإعدادات · Settings</span></button>
+      <div class="rail-footer">离线 · OFFLINE FIRST<br>ZKR STUDIO 0.3</div>
+    </nav>
+
+    <div class="workspace" id="workspace">
+      <main id="main" tabindex="-1">
+        <section class="view active" id="view-projects" aria-labelledby="h-projects">
+          <h1 id="h-projects">المشاريع · Projects</h1>
+          <div class="projects-grid">
+            <div>
+              <h2>المشاريع الأخيرة</h2>
+              <div class="list-rows" id="projectList" role="listbox" aria-label="المشاريع"></div>
+              <div class="sep"></div>
+              <div id="projectMeta"></div>
+            </div>
+            <form id="newProjectForm" class="field" aria-label="مشروع جديد">
+              <h2>مشروع جديد</h2>
+              <div class="field"><label for="newName">اسم المشروع</label><input id="newName" name="name" required maxlength="120" placeholder="مثال: فيديو القناة"></div>
+              <div class="field"><label for="newLang">لغة</label>
+                <select id="newLang" name="language"><option value="ar">العربية</option><option value="fr">الفرنسية</option><option value="en">الإنجليزية</option><option value="auto">تلقائي</option></select>
+              </div>
+              <div class="field"><label for="newStyle">نمط الترجمة</label><select id="newStyle" name="style"></select></div>
+              <div class="field"><label for="newSafe">المنطقة الآمنة</label><select id="newSafe" name="safe_zone"></select></div>
+              <button type="submit" class="btn primary">إنشاء مشروع</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="view-media" aria-labelledby="h-media">
+          <h1 id="h-media">الوسائط والخط الزمني</h1>
+          <div class="row" style="margin-block-end:16px">
+            <input type="file" id="mediaFile" accept="video/*,audio/*" aria-label="استيراد ملف وسائط">
+            <button type="button" class="btn" data-job="probe">فحص الوسائط · Probe</button>
+            <button type="button" class="btn" data-job="plan-cut">كشف الصمت · Cut</button>
+            <button type="button" class="btn" data-job="proxy">بناء معاينة · Proxy</button>
+          </div>
+          <dl class="kv" id="mediaInfo"></dl>
+          <div class="sep"></div>
+          <div class="timeline">
+            <div class="timeline-ruler tabular"><span>00:00</span><span id="rulerMid">—</span><span id="rulerEnd">—</span></div>
+            <div class="track-label">مقاطع محفوظة بعد قص الصمت · Kept ranges</div>
+            <div class="track" id="videoTrack"><div class="audio-bar" style="left:0;right:0"></div><div class="playhead" id="playheadA" style="left:0"></div></div>
+            <div class="track-label">مسار الصوت · Audio</div>
+            <div class="track" id="audioTrack"><div class="playhead" id="playheadB" style="left:0"></div></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-captions" aria-labelledby="h-captions">
+          <h1 id="h-captions">الترجمة · Captions</h1>
+          <div id="stageHost"></div>
+          <div class="row" style="margin-block-start:16px">
+            <button type="button" class="btn" data-job="asr">نسخ صوتي محلي · Transcribe</button>
+            <button type="button" class="btn" data-job="captions">توليد الترجمة · Build</button>
+            <button type="button" class="btn" data-job="audio-master">إتقان الصوت · Master</button>
+            <button type="button" class="btn" data-job="preview">معاينة الإطارات · Preview</button>
+          </div>
+        </section>
+
+        <section class="view" id="view-pipeline" aria-labelledby="h-pipeline">
+          <h1 id="h-pipeline">المعالجة · Pipeline</h1>
+          <p>كل عملية تنفّذ محلياً في الخلفية دون حظر الواجهة. تعمل مهمة واحدة في كل مرة لحماية الذاكرة.</p>
+          <div class="row" style="margin-block-end:16px">
+            <button type="button" class="btn primary" data-job="pipe">تشغيل المسار الكامل · Full pipeline</button>
+            <button type="button" class="btn" data-job="plan-cut">قص الصمت</button>
+            <button type="button" class="btn" data-job="asr">النسخ الصوتي</button>
+            <button type="button" class="btn" data-job="captions">الترجمة</button>
+            <button type="button" class="btn" data-job="audio-master">إتقان الصوت</button>
+            <button type="button" class="btn" data-job="render-final">تصيير نهائي</button>
+          </div>
+          <div id="jobPanel"></div>
+        </section>
+
+        <section class="view" id="view-export" aria-labelledby="h-export">
+          <h1 id="h-export">التصدير · Export</h1>
+          <div class="row" style="margin-block-end:16px">
+            <button type="button" class="btn primary" data-job="pipe">إنتاج وتصدير 1080×1920</button>
+            <button type="button" class="btn" data-job="export">تصدير SRT/TXT + فحص</button>
+          </div>
+          <div id="exportPanel"></div>
+        </section>
+
+        <section class="view" id="view-settings" aria-labelledby="h-settings">
+          <h1 id="h-settings">الإعدادات · Settings</h1>
+          <div id="settingsPanel"></div>
+        </section>
+      </main>
+
+      <aside class="inspector" id="inspector" aria-label="محرر الترجمة · Caption editor" hidden>
+        <div id="inspectorContent"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+<div class="toast error" id="toast" role="alert" hidden></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -11,12 +11,14 @@ dependencies = [
   "psutil==7.0.0",
   "pytest==8.4.2",
   "Pillow==11.3.0",
+  "fastapi==0.115.12",
+  "uvicorn==0.35.0",
+  "python-multipart==0.0.20",
+  "httpx==0.28.1",
 ]
 
 [project.optional-dependencies]
 shell = [
-  "fastapi==0.115.12",
-  "uvicorn==0.35.0",
   "pywebview==6.1",
 ]
 

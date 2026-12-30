@@ -1,0 +1,72 @@
+/* ZKR Studio — single token source (DESIGN.md). Hex system matches existing ZAKARIAA brand tokens. */
+:root {
+  --bg: #070A0F;
+  --surface: #101622;
+  --surface-elevated: #161F30;
+  --border: #253042;
+  --ink: #F8FAFC;
+  --muted: #94A3B8;
+  --accent: #38BDF8;
+  --teal: #2DD4BF;
+  --warm: #F59E0B;
+
+  --font-ar: 'ZKRArabic', 'Segoe UI', sans-serif;
+  --font-latin: 'ZKRLatin', 'Segoe UI', sans-serif;
+  --font-ui: 'ZKRArabic', 'ZKRLatin', 'Segoe UI', sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-lg: 1.125rem;
+  --text-title: 1.375rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --toolbar-h: 52px;
+  --rail-w: 216px;
+  --inspector-w: 380px;
+}
+
+@font-face {
+  font-family: 'ZKRArabic';
+  src: url('/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'ZKRLatin';
+  src: url('/fonts/Inter-Variable.ttf') format('truetype');
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+::selection { background: var(--accent); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+* { scrollbar-color: var(--border) var(--bg); scrollbar-width: thin; }
+input, textarea, select, button { font: inherit; color: inherit; }
+input, textarea, select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 7px 10px;
+  min-height: 34px;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); }
+.tabular { font-variant-numeric: tabular-nums; font-family: var(--font-latin); }

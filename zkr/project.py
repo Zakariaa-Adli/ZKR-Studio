@@ -4,6 +4,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,8 +31,17 @@ def utc_now() -> str:
 def write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    tmp.write_text(text, encoding="utf-8")
+    # Windows file scanners/handles can briefly block os.replace; retry, then fall back.
+    for attempt in range(5):
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:
+            time.sleep(0.04 * (attempt + 1))
+    path.write_text(text, encoding="utf-8")
+    tmp.unlink(missing_ok=True)
 
 
 def read_json(path: Path) -> dict:
@@ -152,33 +162,72 @@ def _pid_alive(pid: int) -> bool:
         return False
 
 
+def _history_key(rel_path: str) -> str:
+    return rel_path.replace("/", "_").replace("\\", "_").replace(".json", "")
+
+
 def push_undo(pdir: Path, rel_path: str, data: dict) -> None:
     """Snapshot a document before mutating it; max 50 snapshots per document."""
     history = pdir / "edit" / "history"
     history.mkdir(parents=True, exist_ok=True)
-    key = rel_path.replace("/", "_").replace("\\", "_").replace(".json", "")
+    key = _history_key(rel_path)
     stack = history / f"{key}.json"
     items = json.loads(stack.read_text(encoding="utf-8")) if stack.exists() else []
     items.append({"at": utc_now(), "path": rel_path, "data": data})
-    items = items[-50:]
-    write_json(stack, items)
+    write_json(stack, items[-50:])
+    # A new edit invalidates any redo branch
+    redo = history / f"{key}.redo.json"
+    if redo.exists():
+        redo.unlink()
 
 
 def undo(pdir: Path, rel_path: str) -> bool:
     history = pdir / "edit" / "history"
-    key = rel_path.replace("/", "_").replace("\\", "_").replace(".json", "")
+    key = _history_key(rel_path)
     stack = history / f"{key}.json"
     if not stack.exists():
         return False
     items = json.loads(stack.read_text(encoding="utf-8"))
     if not items:
         return False
-    last = items.pop()
     target = pdir / rel_path
+    current = read_json(target) if target.is_file() else None
+    last = items.pop()
     if items:
         write_json(stack, items)
     else:
         stack.unlink()
+    if current is not None:
+        redo = history / f"{key}.redo.json"
+        ritems = json.loads(redo.read_text(encoding="utf-8")) if redo.exists() else []
+        ritems.append({"at": utc_now(), "path": rel_path, "data": current})
+        write_json(redo, ritems[-50:])
     write_json(target, last["data"])
     append_provenance(pdir, {"stage": "undo", "result": "ok", "inputs": {}, "outputs": [rel_path]})
+    return True
+
+
+def redo(pdir: Path, rel_path: str) -> bool:
+    history = pdir / "edit" / "history"
+    key = _history_key(rel_path)
+    redo_file = history / f"{key}.redo.json"
+    if not redo_file.exists():
+        return False
+    ritems = json.loads(redo_file.read_text(encoding="utf-8"))
+    if not ritems:
+        return False
+    target = pdir / rel_path
+    current = read_json(target) if target.is_file() else None
+    nxt = ritems.pop()
+    if ritems:
+        write_json(redo_file, ritems)
+    else:
+        redo_file.unlink()
+    if current is not None:
+        stack = history / f"{key}.json"
+        items = json.loads(stack.read_text(encoding="utf-8")) if stack.exists() else []
+        items.append({"at": utc_now(), "path": rel_path, "data": current})
+        write_json(stack, items[-50:])
+    write_json(target, nxt["data"])
+    append_provenance(pdir, {"stage": "redo", "result": "ok", "inputs": {}, "outputs": [rel_path]})
     return True

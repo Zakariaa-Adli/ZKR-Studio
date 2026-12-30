@@ -33,8 +33,8 @@ def write_scene(pdir: Path, transparent: bool = False) -> Path:
     pdir = Path(pdir)
     doc = load_captions(pdir)
     dst = pdir / "render" / ("scene_overlay.html" if transparent else "scene.html")
-    dst.write_text(scene_html(doc["cards"], doc["style"], doc["safe_zone"], transparent=transparent),
-                   encoding="utf-8")
+    dst.write_text(scene_html(doc["cards"], doc["style"], doc["safe_zone"], transparent=transparent,
+                              position=doc.get("position")), encoding="utf-8")
     return dst
 
 

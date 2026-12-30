@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .contracts import SCHEMA_VERSION, srt_timestamp, validate_captions
-from .project import append_provenance, push_undo, read_json, set_status, undo, write_json
+from .project import append_provenance, push_undo, read_json, redo, set_status, undo, write_json
 
 ARABIC = re.compile(r"[\u0600-\u06ff]")
 
@@ -100,7 +100,15 @@ def build_captions(pdir: Path, max_words: int = 7, max_chars: int = 48,
 
 
 def _load(pdir: Path) -> dict:
-    return validate_captions(read_json(Path(pdir) / "edit" / "captions.json"))
+    pdir = Path(pdir)
+    f = pdir / "edit" / "captions.json"
+    if not f.is_file():
+        project = read_json(pdir / "project.json")
+        empty = {"schemaVersion": SCHEMA_VERSION, "version": 1, "edited": False,
+                 "style": project["style"], "safe_zone": project["safe_zone"], "cards": []}
+        write_json(f, empty)
+        return validate_captions(empty)
+    return validate_captions(read_json(f))
 
 
 def _save(pdir: Path, doc: dict, op: str, detail: dict) -> dict:
@@ -198,6 +206,58 @@ def keep(pdir: Path, card_ids: list[str]) -> dict:
 
 def undo_captions(pdir: Path) -> bool:
     return undo(Path(pdir), "edit/captions.json")
+
+
+def redo_captions(pdir: Path) -> bool:
+    return redo(Path(pdir), "edit/captions.json")
+
+
+def add_card(pdir: Path, start: float, end: float, text: str) -> dict:
+    if end <= start or not text.strip():
+        raise ValueError("Card requires end > start and non-empty text")
+
+    def apply(d):
+        ids = [int(c["id"][1:]) for c in d["cards"] if c["id"].startswith("c") and c["id"][1:].isdigit()]
+        new_id = f"c{max(ids, default=0) + 1}"
+        d["cards"].append({"id": new_id, "s": round(float(start), 3), "e": round(float(end), 3),
+                           "text": text.strip(), "rtl": _rtl_ratio(text) >= 0.4, "source": "manual"})
+        d["cards"].sort(key=lambda c: c["s"])
+    return _mutate(pdir, "add", {"start": start, "end": end}, apply)
+
+
+def update_card(pdir: Path, card_id: str, text: str, start: float, end: float) -> dict:
+    if end <= start or start < 0 or not text.strip():
+        raise ValueError("Invalid card text or timing")
+
+    def apply(d):
+        c = d["cards"][_index(d, card_id)]
+        c.update({"text": text.strip(), "s": round(float(start), 3),
+                  "e": round(float(end), 3), "rtl": _rtl_ratio(text) >= 0.4, "source": "manual"})
+    return _mutate(pdir, "update_card", {"card": card_id}, apply)
+
+
+def set_timing(pdir: Path, card_id: str, start: float, end: float) -> dict:
+    if end <= start or start < 0:
+        raise ValueError("Invalid timing")
+
+    def apply(d):
+        c = d["cards"][_index(d, card_id)]
+        c["s"], c["e"], c["source"] = round(float(start), 3), round(float(end), 3), "manual"
+    return _mutate(pdir, "set_timing", {"card": card_id, "s": start, "e": end}, apply)
+
+
+def set_style(pdir: Path, style: str, safe_zone: str, position: dict | None = None) -> dict:
+    from .style import SAFE_ZONES, STYLES
+    if style not in STYLES or safe_zone not in SAFE_ZONES:
+        raise ValueError("Unknown style or safe-zone preset")
+    pdir = Path(pdir)
+    doc = _load(pdir)
+    push_undo(pdir, "edit/captions.json", doc)
+    doc["style"], doc["safe_zone"] = style, safe_zone
+    if position is not None:
+        doc["position"] = {"margin_x": float(position.get("margin_x", 0.10)),
+                           "bottom": float(position.get("bottom", 0.22))}
+    return _save(pdir, doc, "set_style", {"style": style, "safe_zone": safe_zone, "position": position})
 
 
 def export_srt(pdir: Path) -> Path:
