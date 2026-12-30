@@ -2,7 +2,7 @@
   "meta": {
     "engine": "faster-whisper-1.1.0(int8)",
     "model": "faster-whisper-base",
-    "model_load_s": 1.983,
+    "model_load_s": 4.44,
     "language": "ar"
   },
   "segments": [

@@ -1,0 +1,313 @@
+{
+  "project": "C:\\Users\\admin\\AppData\\Local\\Temp\\opencode\\zkr-acceptance-m2final\\m2-final-verify-f24b8283",
+  "probe": {
+    "schemaVersion": 1,
+    "duration_s": 60.0,
+    "streams": [
+      {
+        "codec_type": "video",
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "30/1",
+        "sample_rate": null,
+        "channels": null
+      },
+      {
+        "codec_type": "audio",
+        "codec_name": "aac",
+        "width": null,
+        "height": null,
+        "pix_fmt": null,
+        "r_frame_rate": "0/0",
+        "sample_rate": "48000",
+        "channels": 2
+      }
+    ],
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "size_bytes": 41950750
+  },
+  "cut_plan": {
+    "schemaVersion": 1,
+    "duration_s": 60.0,
+    "threshold_db": -32.0,
+    "min_silence_s": 0.45,
+    "silences": [
+      [
+        0.0,
+        1.113
+      ],
+      [
+        4.0,
+        7.113
+      ],
+      [
+        10.0,
+        13.113
+      ],
+      [
+        16.0,
+        19.113
+      ],
+      [
+        22.0,
+        25.113
+      ],
+      [
+        28.0,
+        31.113
+      ],
+      [
+        34.0,
+        37.113
+      ],
+      [
+        40.0,
+        43.113
+      ],
+      [
+        46.0,
+        49.113
+      ],
+      [
+        52.0,
+        55.113
+      ],
+      [
+        58.0,
+        60.0
+      ]
+    ],
+    "kept": [
+      [
+        1.113,
+        4.0
+      ],
+      [
+        7.113,
+        10.0
+      ],
+      [
+        13.113,
+        16.0
+      ],
+      [
+        19.113,
+        22.0
+      ],
+      [
+        25.113,
+        28.0
+      ],
+      [
+        31.113,
+        34.0
+      ],
+      [
+        37.113,
+        40.0
+      ],
+      [
+        43.113,
+        46.0
+      ],
+      [
+        49.113,
+        52.0
+      ],
+      [
+        55.113,
+        58.0
+      ]
+    ],
+    "kept_total_s": 28.87
+  },
+  "transcript": {
+    "schemaVersion": 1,
+    "engine": "faster-whisper-1.1.0(int8)",
+    "model": "faster-whisper-base",
+    "language": "ar",
+    "detected_language": "ar",
+    "word_timestamps": true,
+    "duration_s": 28.87,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.9,
+        "text": "┘ê┘à┘ç ┘ç╪▓┘ü╪⌐ ┘à┘ê╪╕┘à ┘ä╪┤╪º╪▒╪º╪¬ ┘è╪¬┘à ╪¬╪¿┘è╪▒"
+      },
+      {
+        "start": 2.9,
+        "end": 8.66,
+        "text": "┘ê┘à┘ç ┘ç╪▓┘ü╪⌐ ┘à┘ê╪╕┘à ┘ä╪┤╪º╪▒╪º╪¬ ┘è╪¬┘à ╪¬╪¿┘è╪▒"
+      }
+    ],
+    "words": [
+      {
+        "start": 0.0,
+        "end": 0.38,
+        "word": "┘ê┘à┘ç"
+      },
+      {
+        "start": 0.38,
+        "end": 0.96,
+        "word": "┘ç╪▓┘ü╪⌐"
+      },
+      {
+        "start": 0.96,
+        "end": 1.38,
+        "word": "┘à┘ê╪╕┘à"
+      },
+      {
+        "start": 1.38,
+        "end": 1.98,
+        "word": "┘ä╪┤╪º╪▒╪º╪¬"
+      },
+      {
+        "start": 1.98,
+        "end": 2.32,
+        "word": "┘è╪¬┘à"
+      },
+      {
+        "start": 2.32,
+        "end": 2.9,
+        "word": "╪¬╪¿┘è╪▒"
+      },
+      {
+        "start": 2.9,
+        "end": 3.22,
+        "word": "┘ê┘à┘ç"
+      },
+      {
+        "start": 3.22,
+        "end": 3.86,
+        "word": "┘ç╪▓┘ü╪⌐"
+      },
+      {
+        "start": 3.86,
+        "end": 4.26,
+        "word": "┘à┘ê╪╕┘à"
+      },
+      {
+        "start": 4.26,
+        "end": 4.88,
+        "word": "┘ä╪┤╪º╪▒╪º╪¬"
+      },
+      {
+        "start": 4.88,
+        "end": 5.2,
+        "word": "┘è╪¬┘à"
+      },
+      {
+        "start": 5.2,
+        "end": 8.66,
+        "word": "╪¬╪¿┘è╪▒"
+      }
+    ],
+    "initial_prompt": null
+  },
+  "captions": {
+    "schemaVersion": 1,
+    "version": 1,
+    "edited": false,
+    "style": "zkr-bold-ar",
+    "safe_zone": "reels",
+    "language": "ar",
+    "transcript_engine": "faster-whisper-1.1.0(int8)",
+    "word_timestamps": true,
+    "cards": [
+      {
+        "s": 0.0,
+        "e": 3.22,
+        "text": "┘ê┘à┘ç ┘ç╪▓┘ü╪⌐ ┘à┘ê╪╕┘à ┘ä╪┤╪º╪▒╪º╪¬ ┘è╪¬┘à ╪¬╪¿┘è╪▒ ┘ê┘à┘ç",
+        "id": "c1",
+        "rtl": true,
+        "source": "auto"
+      },
+      {
+        "s": 3.22,
+        "e": 8.66,
+        "text": "┘ç╪▓┘ü╪⌐ ┘à┘ê╪╕┘à ┘ä╪┤╪º╪▒╪º╪¬ ┘è╪¬┘à ╪¬╪¿┘è╪▒",
+        "id": "c2",
+        "rtl": true,
+        "source": "auto"
+      }
+    ]
+  },
+  "audio": {
+    "schemaVersion": 1,
+    "target_lufs": -14.0,
+    "target_true_peak_dbfs": -1.0,
+    "denoise": true,
+    "input_wav": "C:\\Users\\admin\\AppData\\Local\\Temp\\opencode\\zkr-acceptance-m2final\\m2-final-verify-f24b8283\\analysis\\cut_audio.wav",
+    "integrated_lufs": -14.0,
+    "true_peak_dbfs": -3.0,
+    "lra_lu": 0.3,
+    "ok": true
+  },
+  "render": {
+    "mode": "final",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "preset": "veryfast",
+    "crf": 23,
+    "duration_s": 28.87,
+    "overlay_y": 1200,
+    "capture": {
+      "frames": 867,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "duration_s": 28.87,
+      "elapsed_s": 78.403
+    },
+    "output": "exports/final.mp4",
+    "output_bytes": 4064630,
+    "captions_version": 1
+  },
+  "qa": {
+    "schemaVersion": 1,
+    "ok": true,
+    "assertions": {
+      "video_h264": true,
+      "resolution_matches_render": true,
+      "pix_fmt_yuv420p": true,
+      "audio_aac_48k": true,
+      "loudness_within_1_lufs": true,
+      "true_peak_ok": true,
+      "safe_zone_ok": true,
+      "srt_exists": true,
+      "txt_exists": true
+    },
+    "duration_s": 28.87,
+    "video": {
+      "codec": "h264",
+      "width": 1080,
+      "height": 1920,
+      "pix_fmt": "yuv420p",
+      "r_frame_rate": "30/1"
+    },
+    "audio": {
+      "codec": "aac",
+      "sample_rate": "48000",
+      "channels": 2
+    },
+    "loudness": {
+      "integrated_lufs": -14.0,
+      "true_peak_dbfs": -3.0,
+      "lra_lu": 0.3
+    },
+    "safe_zone": {
+      "preset": "reels",
+      "overlay_y": 1200,
+      "counts": {
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "pass": true
+    }
+  }
+}

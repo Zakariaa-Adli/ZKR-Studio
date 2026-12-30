@@ -181,8 +181,8 @@
   "videos": [
     {
       "path": "m1/fixtures/video/synthetic_16x9_60s.mp4",
-      "sha256": "7b81545b2ee175df6a6da80bb0e8ead61d968770365611690234d1f17575fdaf",
-      "size_bytes": 41950579,
+      "sha256": "2fdc3ae091a71e5f2eec024c31051b1d2043125805bddb76648e4e587d5e65f7",
+      "size_bytes": 41950750,
       "duration_s": 60.0,
       "streams": [
         {
@@ -206,8 +206,8 @@
     },
     {
       "path": "m1/fixtures/video/synthetic_9x16_30s.mp4",
-      "sha256": "19cdef30dbb7b42eaf5e35290a61009d1ec1066fc34ee9328501c6117b8201fa",
-      "size_bytes": 42460493,
+      "sha256": "e2e4a6891fa149c49bf3ae2c5e82e5ce27268bfe5ebdbbbbb510b7d8a5063e11",
+      "size_bytes": 42460637,
       "duration_s": 30.0,
       "streams": [
         {
