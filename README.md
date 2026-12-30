@@ -8,8 +8,10 @@ ZKR Studio is an original desktop studio for turning talking-head footage into c
 | --- | --- |
 | M0 — Research | Complete (`ZKR_STUDIO_RESEARCH.md`) |
 | M1 — Feasibility spike | Complete, **conditional GO** (`m1/M1_REPORT.md`); 13/13 automated tests passing |
-| M2 — Core pipeline MVP | In progress on a separate branch |
-| Product UI | Not yet implemented — do not expect a runnable desktop app from this revision |
+| M2 — Core pipeline MVP | Implemented on `m2/core-pipeline` (PR #3, open); 60 s offline acceptance 9/9 assertions |
+| M3 — Desktop application | Implemented on `m3/desktop-ui` (PR #4, open); local FastAPI + Chrome app window, RTL caption editor |
+| M4 — Cross-agent bridge | Implemented on `m4/cross-agent-bridge` (PR #5); versioned capability manifest, MCP stdio, 4 agent configs |
+| Merge state | PRs are not merged automatically; merge M2 → M3 → M4 in order |
 
 The default visual language follows the ZAKARIAA brand tokens (`#070A0F` obsidian canvas, `#101622` surfaces, `#38BDF8` sky accent, `#2DD4BF` verified teal, `#F59E0B` warning amber). No logo or restricted asset is invented or bundled.
 
@@ -19,7 +21,7 @@ The default visual language follows the ZAKARIAA brand tokens (`#070A0F` obsidia
 
 1. **Local-first and offline-capable.** After explicit model download, the complete editing pipeline runs with no network access. No paid API is ever required for core processing.
 2. **CPU-first on real hardware.** Designed and benchmarked on an HP EliteBook 845 G8 (Ryzen 5 PRO 5650U, 16 GB RAM, integrated Radeon graphics). Optional GPU acceleration is never a prerequisite.
-3. **Provider-agnostic.** The deterministic core works with no AI agent. OpenCode, Claude Code, Codex, Gemini CLI and other agents are optional clients through planned CLI / local API / MCP surfaces.
+3. **Provider-agnostic.** The deterministic core works with no AI agent. OpenCode, Claude Code, Codex, Gemini CLI and other agents are optional clients through one versioned capability contract over CLI / local API / MCP stdio.
 4. **Stage-gated and resumable.** Every stage has versioned JSON contracts, approval gates, explicit failures and content-hash caching so work can be inspected, undone and resumed.
 5. **Clean-room and licence-clean.** Built from specifications, never from restricted source code, fonts, audio or branding. Every dependency and model is recorded in `m1/licences/registry.json`.
 
@@ -31,11 +33,16 @@ Four surfaces sit above an application core, deterministic domain services and s
 
 ```mermaid
 flowchart TB
-    subgraph Surfaces["Surfaces (M2+)"]
+    subgraph Surfaces["Surfaces (M2-M4)"]
         UI["Dark desktop UI<br/>RTL/LTR · stage gates"]
         CLI["zkr CLI<br/>JSON · stable exit codes"]
         API["Local HTTP API<br/>127.0.0.1 + session token"]
-        MCP["MCP stdio server<br/>optional agent bridge"]
+        MCP["MCP stdio server<br/>read-only by default"]
+    end
+
+    subgraph Contract["M4 unified capability contract (v1.0.0)"]
+        MANIFEST["34 capabilities<br/>JSON Schema · permissions"]
+        LOCK["Cross-process lock<br/>+ job ownership"]
     end
 
     subgraph App["Application core"]
@@ -63,12 +70,13 @@ flowchart TB
         FONTS["Local OFL fonts"]
     end
 
-    Surfaces --> App
+    Surfaces --> Contract
+    Contract --> App
     App --> Domain
     Domain --> Adapters
 ```
 
-**Data flow (M2 target):**
+**Data flow:**
 
 ```text
 Import -> Probe -> Silence cut plan -> Offline ASR -> Captions (auto + manual edit)
@@ -76,7 +84,7 @@ Import -> Probe -> Silence cut plan -> Offline ASR -> Captions (auto + manual ed
        -> Mux + MP4 QA -> final.mp4 + subtitles.srt + transcript.txt
 ```
 
-Architecture decisions are documented in `docs/decisions/ADR-001…005.md`.
+Architecture decisions: `docs/decisions/ADR-001…008.md`; UI design direction: `DESIGN.md`; M4 design: `m4/M4_DESIGN.md`.
 
 ---
 
@@ -85,8 +93,9 @@ Architecture decisions are documented in `docs/decisions/ADR-001…005.md`.
 | Status | Capabilities |
 | --- | --- |
 | **Verified in M1** | Isolated Python 3.12 runtime; FFmpeg audio cleanup and two-pass `-14 LUFS` loudness master; silence/cut planning; offline faster-whisper and whisper.cpp transcription with measured WER/CER; deterministic Chrome `frame(t)` caption rendering with independently licensed OFL fonts; safe-zone pixel QA; SRT export; end-to-end offline 30 s 1080×1920 chain. |
-| **Proposed for M2 MVP** | Project creation/management, media import, versioned contracts and stage runner, timeline/editing foundations, Arabic/Darija-aware caption generation and first-class manual editing, caption styling and safe-zone presets, preview/render, final MP4 quality verification, dark desktop UI, `zkr` CLI. |
-| **Proposed later (M4–M7)** | MCP stdio server and cross-agent adapters, expanded original style kit, face-aware reframe, optional DeepFilterNet denoise, CapCut/OTIO export, installer. |
+| **Implemented in M2/M3** (PR #3/#4 open) | Versioned project contracts, media import/probe, silence cut, offline ASR, Arabic/Darija-aware captions with manual editing and undo/redo, styles and safe zones, preview/final Chrome compositor, SRT/TXT export, final MP4 QA, dark desktop UI, `zkr` CLI. |
+| **Implemented in M4** (PR #5 open) | Versioned 34-capability manifest, unified service layer for CLI/API/MCP, official MCP stdio server (read-only by default), cross-process project locking and job ownership, generated configs for OpenCode, Claude Code, Codex and Gemini CLI (protocol-level tested; real host clients untested). |
+| **Proposed later (M5–M7)** | Expanded original style kit, face-aware reframe, lightweight motion, optional DeepFilterNet denoise, CapCut/OTIO export, installer. |
 | **Experimental / unresolved** | Darija ASR accuracy (no labelled transcript set yet), `whisper.cpp` word timestamps, background matting / "words behind speaker", semantic shot search, local TTS and voice cloning (Fish Audio optional only, licence review required), local LLM helper. |
 | **Optional paid (never mandatory)** | fal.ai generated scenes, Adobe Enhance Speech, cloud agents, Fish Audio API. Disabled by default; any metered call requires explicit consent and a visible cost estimate. |
 
@@ -143,7 +152,8 @@ Validated on the target machine:
 | Compositor | Chrome headless via local `puppeteer-core@25.15.0` | Apache-2.0 (Chrome: proprietary, free to use) |
 | Fonts | IBM Plex Sans Arabic + Inter from upstream `google/fonts` | OFL-1.1 (licence texts bundled) |
 | Tests | `pytest==8.4.2`, Pillow, psutil | MIT / HPND / BSD-3-Clause |
-| Planned shell (M3) | FastAPI + uvicorn on `127.0.0.1` + Chrome app window (ADR-005) | MIT / BSD-3-Clause |
+| Desktop shell (M3) | FastAPI + uvicorn on `127.0.0.1` + Chrome app window (ADR-005/007), `python-multipart` | MIT / BSD-3-Clause / Apache-2.0 |
+| Cross-agent bridge (M4) | Official MCP Python SDK `mcp==2.4.1` + `jsonschema==4.26.0` + `httpx==0.28.1` | MIT / MIT / BSD-3-Clause |
 
 Full dependency and model provenance: `m1/licences/registry.json` and `m1/licences/model_download_manifest.json`.
 
@@ -186,6 +196,8 @@ uv sync --locked
 
 cd m1\bench-render
 npm ci
+cd ..\..\zkr\render
+npm ci
 cd ..\..
 
 # Explicit, checksummed model acquisition (851.7 MB total; MVP needs only 141 MB)
@@ -206,12 +218,12 @@ To reproduce the environment on a clean machine, install `uv` and Node 24, then 
 ## Testing
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q m1\tests\test_m1.py
+.\.venv\Scripts\python.exe -m pytest -q m1\tests m2\tests m3\tests m4\tests
 ```
 
-**Current result: 13/13 passed.** The suite verifies runtime compatibility, fixture SHA256 hashes and `ffprobe` metadata, audio loudness and FFmpeg outputs, frame-capture throughput and perceptual determinism, ASR bake-off integrity, offline chain assertions, presence of five ADRs, licence registry completeness, and a clean-room identifier scan.
+**Current result on `m4/cross-agent-bridge`: 41/41 passed** (M1 13, M2 13, M3 4, M4 11). Covers runtime compatibility, fixture hashes, audio loudness/encode, perceptual frame determinism, offline ASR, 60 s acceptance contracts, FastAPI auth/security/jobs, real Chrome UI interaction (RTL, live sync, undo/redo, exact frame), capability manifest consistency, MCP stdio protocol via the official SDK, cross-process lock conflicts/stale recovery, job ownership, and adapter configuration generation.
 
-M2 will add unit tests for project contracts, cut/caption timing, RTL line breaking, safe-zone geometry, undo patches, API/CLI schemas and security (localhost binding, token, path traversal).
+Launch the desktop app with `.\.venv\Scripts\python.exe -m zkr.launcher`.
 
 ---
 
@@ -229,7 +241,10 @@ ZKR-Studio/
 │   ├── results/                    # Machine-readable benchmark evidence
 │   ├── scripts/                    # Reproducible probe, benchmark and chain scripts
 │   └── tests/test_m1.py            # Automated M1 verification suite
-├── docs/decisions/ADR-001..005.md  # Runtime, ASR, renderer, budget, shell
+├── zkr/                            # Core library, CLI, FastAPI, MCP stdio, launcher, UI
+├── docs/decisions/ADR-001..008.md  # Architecture decisions M1-M4
+├── DESIGN.md                       # M3 UI design direction (source of truth)
+├── m2/ m3/ m4/                     # Milestone reports, benchmarks, adapters, tests
 ├── pyproject.toml / uv.lock        # Pinned isolated Python 3.12 environment
 └── .gitignore                      # Excludes .venv, models, caches, generated media
 ```
@@ -242,9 +257,9 @@ ZKR-Studio/
 | --- | --- | --- |
 | M0 | Clean-room research, licence and hardware audit | Complete |
 | M1 | Runtime, fixtures, ASR, compositor, audio/budget benchmarks, ADRs, GO/NO-GO | Complete (conditional GO) |
-| M2 | Core pipeline MVP: projects, import, probe, silence cut, offline ASR, captions + manual editing, styling/safe zones, preview/render, SRT/TXT, final MP4 QA | Next |
-| M3 | Dark Windows desktop UI, stage gates, presets, model manager | Planned |
-| M4 | Cross-agent CLI / local API / MCP bridge and adapters | Planned |
+| M2 | Core pipeline MVP: projects, import, probe, silence cut, offline ASR, captions + manual editing, styling/safe zones, preview/render, SRT/TXT, final MP4 QA | Implemented (`m2/core-pipeline`, PR #3 open) |
+| M3 | Dark Windows desktop UI, RTL caption editor, live preview, local FastAPI | Implemented (`m3/desktop-ui`, PR #4 open) |
+| M4 | Unified 34-capability manifest, CLI/API/MCP service layer, MCP stdio, 4 agent configs, cross-process locking | Implemented (`m4/cross-agent-bridge`, PR #5 open) |
 | M5 | Original style kit, face-aware reframe, lightweight motion | Planned |
 | M6 | Optional denoise, local TTS / voice cloning (opt-in only) | Planned |
 | M7 | CapCut/OTIO export, packaging and release hardening | Planned |
@@ -258,9 +273,51 @@ ZKR-Studio/
 - **Short-clip ASR outlier** (`fleurs_en_us_02`, 4.14 s) shows high WER across all tested engines; under investigation.
 - **CPU contention variance.** Chrome capture ranged 5.98–12.69 fps at 1080×1920 depending on unrelated background load; run `frame_bench.py` on an idle machine for a clean baseline.
 - **whisper.cpp word timestamps** were not validated in M1 (`--no-timestamps` used); validate `-wt` before treating it as a full fallback.
-- **Safe-zone check** in M1 covers a reels-like subset (bottom 20%, sides 8% from 25% height); full platform presets arrive in M2.
-- **No full 60 s end-to-end acceptance render** has been executed yet; M2 will run one.
-- **No product UI or CLI exists yet** — this revision is research and feasibility evidence only.
+- **Safe-zone presets** cover reels-like, shorts, TikTok and YouTube subsets; full platform overlays should be visually verified per destination.
+- **Idle-machine frame benchmark** remains blocked by an unrelated Remotion render in `My Videos`; all measurements include conservative CPU contention (`m3/results/idle_benchmark_status.md`).
+- **M4 real agent host connections are untested.** Protocol-level MCP tests pass for all four agent config contracts; launching each host binary with its generated config is a separate verification step.
+- **Single active heavy job per project** across processes by design (16 GB RAM protection).
+
+---
+
+## Cross-agent setup (M4)
+
+One versioned capability manifest (`zkr/capabilities.py`, v1.0.0, 34 capabilities) is shared by the CLI, local API and MCP stdio server. Read-only tools (10) are enabled by default; mutating tools (24) require explicit `ZKR_MCP_PERMISSIONS=write`. Destructive operations are never exposed over MCP. Cross-process file locks and job ownership prevent conflicting writes.
+
+Replace `<ZKR_VENV_PYTHON>` with `.venv\Scripts\python.exe` from this repository, or generate a config with `.\.venv\Scripts\python.exe -m zkr adapters generate <agent> --permissions read --output <path>`.
+
+**OpenCode V2** (`opencode.jsonc`):
+```jsonc
+{ "$schema": "https://opencode.ai/config.json",
+  "mcp": { "servers": { "zkr": { "type": "local",
+    "command": ["<ZKR_VENV_PYTHON>", "-m", "zkr.mcp"],
+    "environment": { "ZKR_MCP_PERMISSIONS": "read" } } } } }
+```
+
+**Claude Code** (`.mcp.json`):
+```json
+{ "mcpServers": { "zkr": { "type": "stdio",
+  "command": "<ZKR_VENV_PYTHON>", "args": ["-m", "zkr.mcp"],
+  "env": { "ZKR_MCP_PERMISSIONS": "read" } } } }
+```
+
+**OpenAI Codex** (`~/.codex/config.toml`):
+```toml
+[mcp_servers.zkr]
+command = "<ZKR_VENV_PYTHON>"
+args = ["-m", "zkr.mcp"]
+[mcp_servers.zkr.env]
+ZKR_MCP_PERMISSIONS = "read"
+```
+
+**Gemini CLI** (`.gemini/settings.json`):
+```json
+{ "mcpServers": { "zkr": { "command": "<ZKR_VENV_PYTHON>",
+  "args": ["-m", "zkr.mcp"],
+  "env": { "ZKR_MCP_PERMISSIONS": "read" }, "trust": false } } }
+```
+
+Capability reference: `.\.venv\Scripts\python.exe -m zkr --json capabilities`, or `GET /api/manifest` on the local API. Full setup, troubleshooting (`E_LOCKED` recovery via `zkr lock status/release`), security model and honest test-status matrix: `m4/adapters/README.md`, `m4/M4_DESIGN.md`, `m4/M4_REPORT.md`.
 
 ---
 
@@ -275,6 +332,7 @@ Attribution:
 - **FFmpeg** — external GPL-enabled build (Gyan), invoked as a subprocess; not redistributed.
 - **faster-whisper / CTranslate2 / PyAV / requests** — MIT / MIT / BSD-3-Clause / Apache-2.0.
 - **whisper.cpp** and Whisper-derived model weights — MIT (upstream OpenAI Whisper MIT); verify per-weight provenance before public redistribution.
+- **MCP Python SDK (`mcp==2.4.1`)** and its transitive dependencies — MIT / BSD / Apache-2.0 / PSF-2.0; recorded in `m1/licences/registry.json`.
 - **IBM Plex Sans Arabic** and **Inter** — SIL Open Font License 1.1, obtained directly from `google/fonts`; full licence texts in `m1/assets/fonts/`.
 - **FLEURS** (`google/fleurs`) — CC BY 4.0; test fixtures only.
 - **Moroccan Darija ASR Wikipedia** (`anasmoutaoikil/Moroccan-Darija-ASR-Wikipedia`) — CC BY-SA 4.0; test fixture only, attributed to its contributors and cited via `https://anasmtk.dev/posts/darija-forced-alignment/`.
