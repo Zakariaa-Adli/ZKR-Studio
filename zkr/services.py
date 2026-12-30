@@ -276,7 +276,10 @@ def invoke(capability_id: str, args: dict, workspace: str | Path | None = None,
     if cap["permission"] == "write" and permission != "write":
         raise CapabilityError("E_PERMISSION", f"Capability '{capability_id}' requires write permission",
                               "Set ZKR_MCP_PERMISSIONS=write on the MCP server process")
-    validate_input(capability_id, args)
+    try:
+        validate_input(capability_id, args)
+    except Exception as exc:  # noqa: BLE001
+        raise CapabilityError("E_SCHEMA", str(exc)[:400], "Check the capability input_schema") from exc
     pdir = project_dir(workspace, args["project_id"]) if "project_id" in args else None
     job_id = None
     if pdir and cap["resource"] == "job":
