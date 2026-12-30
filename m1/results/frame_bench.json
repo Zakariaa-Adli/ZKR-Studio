@@ -5,10 +5,10 @@
     "proxy_360x640": {
       "resolution": "360x640",
       "frames": 300,
-      "elapsed_s": 26.328,
-      "fps": 11.39,
+      "elapsed_s": 19.648,
+      "fps": 15.27,
       "seconds_of_video": 10,
-      "predicted_60s_render_min": 2.63,
+      "predicted_60s_render_min": 1.96,
       "avg_frame_bytes": 9949,
       "sample_sha256": {
         "0": "e825c4d08fb47d8222c2ab18ece50d4f213563237ca2edf3ff40dcb52c013dd5",
@@ -19,10 +19,10 @@
     "draft_720x1280": {
       "resolution": "720x1280",
       "frames": 300,
-      "elapsed_s": 38.36,
-      "fps": 7.82,
+      "elapsed_s": 29.978,
+      "fps": 10.01,
       "seconds_of_video": 10,
-      "predicted_60s_render_min": 3.84,
+      "predicted_60s_render_min": 3,
       "avg_frame_bytes": 22224,
       "sample_sha256": {
         "0": "b9d2fff55dc54bc82e362d8a4d532734e9c53ed97ae6f6a366b394af24394a87",
@@ -33,10 +33,10 @@
     "final_1080x1920": {
       "resolution": "1080x1920",
       "frames": 300,
-      "elapsed_s": 50.208,
-      "fps": 5.98,
+      "elapsed_s": 46.684,
+      "fps": 6.43,
       "seconds_of_video": 10,
-      "predicted_60s_render_min": 5.02,
+      "predicted_60s_render_min": 4.67,
       "avg_frame_bytes": 36050,
       "sample_sha256": {
         "0": "523d788f4fa6ccf5cb4f6283bc8f09c8a1d16a8004ae6d1fd1d327fd9f1f70f8",
@@ -84,16 +84,16 @@
   },
   "chrome": "Chrome/159.0.8154.113",
   "process": {
-    "elapsed_s": 128.478,
-    "peak_rss_mb": 569.0,
-    "disk_delta_mb": 26.01
+    "elapsed_s": 108.724,
+    "peak_rss_mb": 553.6,
+    "disk_delta_mb": 69.88
   },
   "ffmpeg_ass_lite": {
     "returncode": 0,
-    "elapsed_s": 14.026,
-    "peak_rss_mb": 541.9,
+    "elapsed_s": 2.736,
+    "peak_rss_mb": 541.8,
     "output_mb": 6.87,
-    "predicted_60s_render_min": 1.4
+    "predicted_60s_render_min": 0.27
   },
   "assertions": {
     "all_profiles_captured": true,
