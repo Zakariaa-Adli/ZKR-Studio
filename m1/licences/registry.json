@@ -40,6 +40,10 @@
     {"name": "pywin32", "version": "312", "licence": "PSF-2.0", "source_url": "https://github.com/mhammond/pywin32", "usage": "mcp SDK Windows transitive", "verified_date": "2026-12-30"},
     {"name": "opentelemetry-api", "version": "1.46.2", "licence": "Apache-2.0", "source_url": "https://github.com/open-telemetry/opentelemetry-python", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
     {"name": "attrs / referencing / sse-starlette", "version": "26.1.0 / 0.37.0 / 3.0.3", "licence": "MIT / MIT / BSD-3-Clause", "source_url": "https://github.com/python-attrs/attrs", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
-    {"name": "pydantic / starlette / python-multipart", "version": "2.14.4 / 0.46.2 / 0.0.20", "licence": "MIT / BSD-3-Clause / Apache-2.0", "source_url": "https://github.com/pydantic/pydantic", "usage": "M3/M4 API", "verified_date": "2026-12-30"}
+    {"name": "pydantic / starlette / python-multipart", "version": "2.14.4 / 0.46.2 / 0.0.20", "licence": "MIT / BSD-3-Clause / Apache-2.0", "source_url": "https://github.com/pydantic/pydantic", "usage": "M3/M4 API", "verified_date": "2026-12-30"},
+    {"name": "opencv-python-headless", "version": "5.1.0.95", "licence": "Apache-2.0", "source_url": "https://github.com/opencv/opencv", "usage": "M5 CPU face detection via FaceDetectorYN", "verified_date": "2026-12-30"},
+    {"name": "YuNet ONNX model", "version": "face_detection_yunet_2023mar.onnx (232,589 bytes)", "licence": "MIT (Copyright 2020 Shiqi Yu)", "source_url": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet", "usage": "M5 face detection weights", "verified_date": "2026-12-30"},
+    {"name": "Aref Ruqaa / Cairo / Amiri / Instrument Serif / Space Grotesk", "version": "upstream google/fonts 2026-12-30", "licence": "OFL-1.1", "source_url": "https://github.com/google/fonts/tree/main/ofl", "usage": "M5 original style kit fonts (OFL texts bundled)", "verified_date": "2026-12-30"},
+    {"name": "Ada Lovelace / Marie Curie portraits", "version": "Wikimedia Commons", "licence": "Public domain", "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Ada_Lovelace_portrait.jpg", "usage": "M5 real-media face detection tests only", "verified_date": "2026-12-30"}
   ]
 }
