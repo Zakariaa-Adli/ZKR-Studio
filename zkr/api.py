@@ -516,6 +516,10 @@ def create_app(session_token: str | None = None, workspace: str | Path | None = 
     def get_export(project_id: str, filename: str):
         return FileResponse(_safe_export(project_id, filename))
 
+    @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PATCH", "DELETE", "PUT"])
+    def api_not_found(rest: str):
+        raise HTTPException(404, "Not Found")
+
     app.mount("/fonts", StaticFiles(directory=str(style.FONTS_DIR)), name="fonts")
     if UI_DIR.is_dir():
         app.mount("/", StaticFiles(directory=str(UI_DIR), html=True), name="ui")
