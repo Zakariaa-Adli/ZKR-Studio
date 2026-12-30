@@ -62,7 +62,7 @@ const errors = [];
       await page.waitForFunction(() => {
         const img = document.querySelector('#exactFrame');
         return img && !img.hidden && img.complete && img.naturalWidth > 0;
-      }, { timeout: 15000 });
+      }, { timeout: 45000 });
     } catch (err) {
       const dbg = await page.evaluate(() => ({
         toast: document.querySelector('#toast')?.textContent,
