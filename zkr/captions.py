@@ -225,6 +225,17 @@ def add_card(pdir: Path, start: float, end: float, text: str) -> dict:
     return _mutate(pdir, "add", {"start": start, "end": end}, apply)
 
 
+def update_card(pdir: Path, card_id: str, text: str, start: float, end: float) -> dict:
+    if end <= start or start < 0 or not text.strip():
+        raise ValueError("Invalid card text or timing")
+
+    def apply(d):
+        c = d["cards"][_index(d, card_id)]
+        c.update({"text": text.strip(), "s": round(float(start), 3),
+                  "e": round(float(end), 3), "rtl": _rtl_ratio(text) >= 0.4, "source": "manual"})
+    return _mutate(pdir, "update_card", {"card": card_id}, apply)
+
+
 def set_timing(pdir: Path, card_id: str, start: float, end: float) -> dict:
     if end <= start or start < 0:
         raise ValueError("Invalid timing")

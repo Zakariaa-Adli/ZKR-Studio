@@ -1,0 +1,492 @@
+import { api, TOKEN } from './api.js';
+import { icon, hydrateIcons } from './icons.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = s => {
+  const v = Math.max(0, Number(s) || 0);
+  const m = Math.floor(v / 60), sec = Math.floor(v % 60);
+  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(Math.round((v % 1) * 100)).padStart(2, '0')}`;
+};
+
+const state = {
+  capabilities: null, projects: [], activeId: null, doc: null, view: 'projects',
+  selectedCard: null, t: 0, playing: false, exactFrame: false, job: null,
+  direction: sessionStorage.getItem('zkr_dir') || 'auto', pollTimer: null,
+};
+
+function status(text, kind = '') {
+  const box = $('status');
+  box.className = 'toolbar-status' + (kind ? ' ' + kind : '');
+  $('statusText').textContent = text;
+}
+
+function toast(msg, isError = false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.hidden = false;
+  t.classList.toggle('error', isError);
+  if (!isError) { clearTimeout(state._tt); state._tt = setTimeout(() => { t.hidden = true; }, 5000); }
+}
+
+async function refresh() {
+  try {
+    state.capabilities = await api('/api/capabilities');
+    state.projects = (await api('/api/projects')).projects;
+    const active = state.activeId || state.projects[0]?.id || null;
+    if (active && state.projects.some(p => p.id === active)) {
+      state.activeId = active;
+      state.doc = await api(`/api/projects/${active}/state`);
+    } else {
+      state.activeId = null;
+      state.doc = null;
+    }
+    renderAll();
+  } catch (err) {
+    status('خطأ · Error', 'error');
+    toast(err.message, true);
+  }
+}
+
+function applyDirection() {
+  const lang = state.doc?.project?.language || 'ar';
+  const dir = state.direction === 'auto' ? ((lang === 'en' || lang === 'fr') ? 'ltr' : 'rtl') : state.direction;
+  document.documentElement.dir = dir;
+  document.documentElement.lang = dir === 'rtl' ? 'ar' : (lang === 'fr' ? 'fr' : 'en');
+}
+
+function renderAll() {
+  applyDirection();
+  hydrateIcons();
+  renderToolbar();
+  renderNav();
+  renderProjects();
+  renderMedia();
+  renderPipeline();
+  renderExport();
+  renderSettings();
+  renderPreviewShell();
+  renderInspector();
+  syncJobButtons();
+}
+
+function renderToolbar() {
+  const p = state.doc?.project;
+  $('toolbarProject').innerHTML = p
+    ? `<strong>${esc(p.name)}</strong> · <span class="tabular">${esc(p.status)}</span>`
+    : 'لا يوجد مشروع مفتوح · No project open';
+  const hist = state.doc?.history || { can_undo: false, can_redo: false };
+  $('btnUndo').innerHTML = icon('undo');
+  $('btnRedo').innerHTML = icon('redo');
+  $('btnUndo').disabled = !hist.can_undo || !!state.job;
+  $('btnRedo').disabled = !hist.can_redo || !!state.job;
+  $('btnPrimary').textContent = state.view === 'export' ? 'تصدير نهائي' : 'معالجة · Process';
+}
+
+function renderNav() {
+  document.querySelectorAll('.nav-item').forEach(b => {
+    if (b.dataset.view === state.view) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  const showInspector = (state.view === 'captions' || state.view === 'media') && !!state.doc;
+  $('inspector').hidden = !showInspector;
+  $('workspace').classList.toggle('single', !showInspector);
+}
+
+function navigate(view) {
+  state.view = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+  renderNav();
+  renderToolbar();
+  if (view === 'captions' || view === 'media') { renderPreviewShell(); syncPreview(); renderInspector(); }
+  $('main').focus();
+}
+
+function renderProjects() {
+  const cap = state.capabilities;
+  if (cap) {
+    const fill = (id, obj, current) => {
+      const el = $(id);
+      if (!el.dataset.ready) {
+        el.innerHTML = Object.keys(obj).map(k => `<option value="${esc(k)}">${esc(obj[k].name || k)}</option>`).join('');
+        el.dataset.ready = '1';
+      }
+      if (current) el.value = current;
+    };
+    fill('newStyle', cap.styles, $('newStyle').value || 'zkr-bold-ar');
+    fill('newSafe', cap.safe_zones, $('newSafe').value || 'reels');
+  }
+  const list = $('projectList');
+  list.innerHTML = state.projects.length
+    ? state.projects.map(p => `<button type="button" class="list-row" role="option" data-project="${esc(p.id)}" aria-selected="${p.id === state.activeId}">
+        <span class="name">${esc(p.name)}</span><span class="meta tabular">${esc(p.status)} · ${esc(p.updated_at.slice(0, 10))}</span></button>`).join('')
+    : '<p class="muted">لا توجد مشاريع بعد. أنشئ أول مشروع من النموذج.</p>';
+  const p = state.doc?.project;
+  $('projectMeta').innerHTML = p ? `
+    <h2>تفاصيل المشروع</h2>
+    <div class="field"><label for="renameInput">إعادة التسمية</label>
+      <div class="row"><input id="renameInput" value="${esc(p.name)}" maxlength="120"><button type="button" class="btn" data-action="rename">حفظ الاسم</button></div></div>
+    <dl class="kv"><dt>المعرف</dt><dd><bdi class="tabular">${esc(p.id)}</bdi></dd>
+      <dt>اللغة</dt><dd>${esc(p.language)}</dd><dt>النمط</dt><dd>${esc(p.style)}</dd>
+      <dt>المنطقة الآمنة</dt><dd>${esc(p.safe_zone)}</dd></dl>` : '';
+}
+
+function renderMedia() {
+  const d = state.doc;
+  const info = $('mediaInfo');
+  if (!d) { info.innerHTML = ''; return; }
+  const s = d.source, pr = d.probe, pl = d.cut_plan;
+  const v = pr?.streams?.find(x => x.codec_type === 'video');
+  const a = pr?.streams?.find(x => x.codec_type === 'audio');
+  info.innerHTML = [
+    ['الملف', s ? `<bdi>${esc(s.name)}</bdi>` : 'لم يتم الاستيراد'],
+    ['الحجم', s ? `${(s.size_bytes / 1048576).toFixed(1)} MB` : '—'],
+    ['المدة', pr ? `<span class="tabular">${fmt(pr.duration_s)}</span>` : '—'],
+    ['الفيديو', v ? `${esc(v.codec_name)} · ${v.width}×${v.height}` : '—'],
+    ['الصوت', a ? `${esc(a.codec_name)} · ${a.sample_rate} Hz` : '—'],
+    ['الصمت المكتشف', pl ? `${pl.silences.length} نافذة · محفوظ ${fmt(pl.kept_total_s)}` : '—'],
+  ].map(([k, val]) => `<dt>${k}</dt><dd>${val}</dd>`).join('');
+
+  const dur = pr?.duration_s || 0;
+  $('rulerMid').textContent = dur ? fmt(dur / 2) : '—';
+  $('rulerEnd').textContent = dur ? fmt(dur) : '—';
+  const ranges = pl?.kept || [];
+  const clipHtml = ranges.map(([s0, e0]) =>
+    `<div class="clip" style="left:${(s0 / dur * 100).toFixed(2)}%;width:${((e0 - s0) / dur * 100).toFixed(2)}%" title="${fmt(s0)} – ${fmt(e0)}"></div>`).join('');
+  $('videoTrack').querySelectorAll('.clip').forEach(x => x.remove());
+  $('audioTrack').querySelectorAll('.clip').forEach(x => x.remove());
+  if (dur) {
+    $('videoTrack').insertAdjacentHTML('afterbegin', clipHtml);
+    $('audioTrack').insertAdjacentHTML('afterbegin', clipHtml);
+  }
+  updatePlayhead();
+}
+
+function updatePlayhead() {
+  const dur = state.doc?.cut_plan?.kept_total_s || state.doc?.probe?.duration_s || 0;
+  const pct = dur ? Math.min(100, state.t / dur * 100) : 0;
+  ['playheadA', 'playheadB'].forEach(id => { const p = $(id); if (p) p.style.left = pct.toFixed(2) + '%'; });
+  const scrub = $('scrub');
+  if (scrub) { scrub.max = String(Math.max(0.1, dur)); scrub.value = String(Math.min(state.t, dur)); }
+  const tc = $('timecode');
+  if (tc) tc.textContent = `${fmt(state.t)} / ${fmt(dur)}`;
+}
+
+function renderPreviewShell() {
+  const host = $('stageHost');
+  if (!state.doc) { host.innerHTML = '<p class="muted">افتح مشروعاً لعرض المعاينة.</p>'; return; }
+  if (host.querySelector('.stage-frame')?.dataset.project !== state.activeId) { host.innerHTML = ''; }
+  if (!host.querySelector('.stage-frame')) {
+    host.innerHTML = `<div class="stage-area">
+      <div class="stage-frame" id="stageFrame" data-project="${esc(state.activeId)}">
+        <video id="previewVideo" playsinline preload="metadata" aria-label="معاينة الفيديو"></video>
+        <img id="exactFrame" class="exact-frame" alt="إطار مصيّر بدقة" hidden>
+        <div class="safe-line safe-bottom"></div><div class="safe-line safe-left"></div><div class="safe-line safe-right"></div>
+        <div class="stage-caption" id="stageCaption" lang="ar" dir="rtl"></div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn icon-only" id="btnPlay" aria-label="تشغيل · Play"></button>
+        <button type="button" class="btn icon-only" id="btnExact" aria-label="إطار مصيّر · Exact frame" title="Exact compositor frame"></button>
+        <input type="range" class="scrub" id="scrub" min="0" max="1" step="0.033" value="0" aria-label="موضع التشغيل">
+        <span class="timecode tabular" id="timecode">00:00.00</span>
+      </div>
+      <p class="muted">الخطوط المتقطعة تحدد المنطقة الآمنة. «إطار مصيّر» يعرض إطاراً حقيقياً من محرّك Chrome، لا تقديراً بصرياً.</p>
+    </div>`;
+    $('btnPlay').innerHTML = icon('play');
+    $('btnExact').innerHTML = icon('frame');
+    const vid = $('previewVideo');
+    vid.src = `/api/projects/${state.activeId}/media/proxy.mp4?session=${encodeURIComponent(TOKEN)}&cb=${Date.now()}`;
+    vid.addEventListener('timeupdate', () => { state.t = vid.currentTime; updatePlayhead(); syncPreview(false); });
+    vid.addEventListener('play', () => { state.playing = true; $('btnPlay').innerHTML = icon('pause'); });
+    vid.addEventListener('pause', () => { state.playing = false; $('btnPlay').innerHTML = icon('play'); });
+    $('btnPlay').addEventListener('click', () => {
+      if (vid.paused) vid.play().catch(e => toast(e.message, true)); else vid.pause();
+    });
+    $('btnExact').addEventListener('click', () => { state.exactFrame = !state.exactFrame; syncPreview(true); });
+    $('scrub').addEventListener('input', e => {
+      state.t = Number(e.target.value); vid.currentTime = state.t; updatePlayhead(); syncPreview(state.exactFrame);
+    });
+  }
+  syncPreview(state.exactFrame);
+}
+
+let exactTimer = null;
+function syncPreview(loadExact = false) {
+  const cap = $('stageCaption');
+  const frame = $('exactFrame');
+  const vid = $('previewVideo');
+  if (!cap || !state.doc?.captions) return;
+  const doc = state.doc.captions;
+  const st = state.capabilities?.styles?.[doc.style] || {};
+  const z = state.capabilities?.safe_zones?.[doc.safe_zone] || {};
+  const pos = doc.position || {};
+  const margin = Math.max(0.10, (z.side_x || 0.08) + 0.02, Number(pos.margin_x || st.margin_x || 0.10));
+  const bottom = Math.max(0.22, (z.bottom || 0.20) + 0.02, Number(pos.bottom || st.bottom || 0.22));
+  cap.style.left = (margin * 100).toFixed(1) + '%';
+  cap.style.right = (margin * 100).toFixed(1) + '%';
+  cap.style.bottom = (bottom * 100).toFixed(1) + '%';
+  cap.style.fontFamily = (doc.style === 'zkr-bilingual') ? "'ZKRArabic','ZKRLatin',sans-serif" : "'ZKRArabic','ZKRLatin',sans-serif";
+  cap.style.fontSize = (doc.style === 'zkr-bold-ar') ? 'clamp(14px, 5cqw, 21px)' : 'clamp(13px, 4.2cqw, 18px)';
+  const card = doc.cards.find(c => state.t >= c.s && state.t < c.e);
+  cap.textContent = card ? card.text : '';
+  cap.dir = card?.rtl ? 'rtl' : 'ltr';
+  frame.hidden = !state.exactFrame;
+  vid.hidden = !!state.exactFrame;
+  if (state.exactFrame && loadExact) {
+    clearTimeout(exactTimer);
+    exactTimer = setTimeout(async () => {
+      try {
+        const r = await api(`/api/projects/${state.activeId}/preview-frame?t=${state.t.toFixed(3)}&width=360&height=640`,
+                            { method: 'POST' });
+        const blob = await r.blob();
+        frame.src = URL.createObjectURL(blob);
+      } catch (err) { toast(err.message, true); }
+    }, 120);
+  }
+  updatePlayhead();
+}
+
+function renderInspector() {
+  const box = $('inspectorContent');
+  if (!state.doc) { box.innerHTML = ''; return; }
+  const doc = state.doc.captions || { cards: [], style: 'zkr-bold-ar', safe_zone: 'reels' };
+  const cap = state.capabilities;
+  const sel = doc.cards.find(c => c.id === state.selectedCard) || doc.cards[0];
+  if (sel) state.selectedCard = sel.id;
+  const styles = Object.entries(cap?.styles || {}).map(([k, v]) => `<option value="${k}" ${doc.style === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('');
+  const zones = Object.entries(cap?.safe_zones || {}).map(([k, v]) => `<option value="${k}" ${doc.safe_zone === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('');
+  box.innerHTML = `
+    <h2>محرر الترجمة</h2>
+    <div class="row" style="margin-block-end:12px">
+      <button type="button" class="btn" data-action="cap-add">${icon('plus')} إضافة</button>
+      <button type="button" class="btn" data-action="cap-split" ${sel ? '' : 'disabled'}>تقسيم</button>
+      <button type="button" class="btn" data-action="cap-merge" ${sel ? '' : 'disabled'}>دمج</button>
+      <button type="button" class="btn danger" data-action="cap-delete" ${sel ? '' : 'disabled'}>حذف</button>
+    </div>
+    <div class="cap-list" id="capList">
+      ${doc.cards.length ? doc.cards.map(c => `<button type="button" class="cap-item" data-card="${esc(c.id)}" aria-selected="${c.id === sel?.id}">
+        <span class="cap-time tabular">${fmt(c.s)}</span><span class="cap-text">${esc(c.text)}</span></button>`).join('')
+        : '<p class="muted">لا توجد بطاقات ترجمة. شغّل النسخ الصوتي ثم توليد الترجمة، أو أضف بطاقة يدوياً.</p>'}
+    </div>
+    <div class="sep"></div>
+    <div class="cap-editor">
+      <h3>تعديل البطاقة ${sel ? `<span class="tabular muted">${esc(sel.id)}</span>` : ''}</h3>
+      ${sel ? `
+        <div class="field"><label for="capText" dir="auto">النص · Text</label>
+          <textarea id="capText" dir="auto" spellcheck="false">${esc(sel.text)}</textarea></div>
+        <div class="row">
+          <div class="field"><label for="capStart">البداية (ث)</label><input id="capStart" class="tabular" type="number" step="0.01" min="0" value="${sel.s}"></div>
+          <div class="field"><label for="capEnd">النهاية (ث)</label><input id="capEnd" class="tabular" type="number" step="0.01" min="0" value="${sel.e}"></div>
+          <button type="button" class="btn" data-action="cap-save">حفظ</button>
+        </div>
+        ${state.doc.transcript?.word_timestamps ? `<p class="muted">توقيت الكلمات متاح من النسخ الصوتي المحلي (${state.doc.transcript.words} كلمة).</p>` : ''}
+      ` : ''}
+    </div>
+    <div class="sep"></div>
+    <h3>النمط والمنطقة الآمنة</h3>
+    <div class="field"><label for="styleSelect">النمط · licensed styles</label><select id="styleSelect">${styles}</select></div>
+    <div class="field"><label for="safeSelect">المنطقة الآمنة</label><select id="safeSelect">${zones}</select></div>
+    <div class="row">
+      <div class="field"><label for="posMargin">الهامش الأفقي ${Math.round((doc.position?.margin_x || 0.10) * 100)}%</label>
+        <input id="posMargin" type="range" min="0.10" max="0.24" step="0.01" value="${doc.position?.margin_x || 0.10}"></div>
+      <div class="field"><label for="posBottom">الارتفاع من الأسفل ${Math.round((doc.position?.bottom || 0.22) * 100)}%</label>
+        <input id="posBottom" type="range" min="0.22" max="0.45" step="0.01" value="${doc.position?.bottom || 0.22}"></div>
+    </div>
+    <div class="row"><button type="button" class="btn" data-action="style-save">تطبيق النمط</button>
+      <button type="button" class="btn" data-action="preview-render">معاينة الإطارات</button></div>
+  `;
+  if (sel) {
+    $('capText').addEventListener('input', e => { $('stageCaption').textContent = e.target.value; });
+  }
+}
+
+function renderPipeline() {
+  const jobs = state.doc?.jobs || [];
+  $('jobPanel').innerHTML = jobs.length ? jobs.map(j => `
+    <div class="job-row"><div class="job-name"><strong>${esc(j.operation)}</strong>
+      <div class="job-stage tabular">${esc(j.stage)} · ${j.percent}%</div>
+      <div class="progress"><span style="width:${j.percent}%"></span></div>
+      ${j.error ? `<p class="warm" role="alert">${esc(j.error)}</p>` : ''}</div>
+      <span class="muted tabular">${j.status}</span></div>`).join('')
+    : '<p class="muted">لم تُشغّل أي مهمة بعد.</p>';
+}
+
+function renderExport() {
+  const d = state.doc;
+  if (!d) { $('exportPanel').innerHTML = ''; return; }
+  const qa = d.qa;
+  const files = d.exports;
+  $('exportPanel').innerHTML = `
+    <h2>ملفات الإخراج · 1080×1920</h2>
+    <dl class="kv">
+      <dt>MP4 H.264 / AAC</dt><dd>${files['final.mp4'] ? `<a href="/api/projects/${state.activeId}/exports/final.mp4?session=${encodeURIComponent(TOKEN)}" download>تنزيل final.mp4</a>` : 'لم يُنشأ'}</dd>
+      <dt>SRT</dt><dd>${files['subtitles.srt'] ? `<a href="/api/projects/${state.activeId}/exports/subtitles.srt?session=${encodeURIComponent(TOKEN)}" download>تنزيل subtitles.srt</a>` : 'لم يُنشأ'}</dd>
+      <dt>TXT</dt><dd>${files['transcript.txt'] ? `<a href="/api/projects/${state.activeId}/exports/transcript.txt?session=${encodeURIComponent(TOKEN)}" download>تنزيل transcript.txt</a>` : 'لم يُنشأ'}</dd>
+      <dt>فحص الجودة</dt><dd>${qa ? (qa.ok ? '<span class="teal">ناجح · Passed</span>' : '<span class="warm">يحتاج مراجعة</span>') : 'لم يُشغّل'}</dd>
+    </dl>
+    ${qa ? `<div class="sep"></div><h2>قائمة التحقق</h2><ul class="qa-list">
+      ${Object.entries(qa.assertions).map(([k, v]) => `<li class="${v ? 'pass' : ''}"><span>${esc(k)}</span><span class="muted" style="margin-inline-start:auto">${v ? 'pass' : 'fail'}</span></li>`).join('')}
+    </ul><p class="muted tabular">${fmt(qa.duration_s)} · ${qa.loudness.integrated_lufs} LUFS · ${qa.loudness.true_peak_dbfs} dBTP</p>` : ''}
+  `;
+}
+
+function renderSettings() {
+  const cap = state.capabilities;
+  const p = state.doc?.project;
+  $('settingsPanel').innerHTML = `
+    <h2>مساحة العمل</h2>
+    <p class="tabular"><bdi>${esc(cap?.workspace || '')}</bdi></p>
+    <p>العمل محلي بالكامل؛ لا تُرسل الوسائط أو المشاريع إلى أي خدمة خارجية.</p>
+    <div class="sep"></div>
+    <h2>إعدادات المشروع</h2>
+    <div class="field"><label for="promptInput">كلمات توجيهية للنسخ الصوتي · initial_prompt (اختياري)</label>
+      <textarea id="promptInput" placeholder="أسماء أو مصطلحات خاصة">${esc(p?.initial_prompt || '')}</textarea></div>
+    <button type="button" class="btn" data-action="save-prompt">حفظ</button>
+    <div class="sep"></div>
+    <h2>اتجاه الواجهة</h2>
+    <div class="field"><label for="dirSelect">Direction</label>
+      <select id="dirSelect"><option value="auto" ${state.direction === 'auto' ? 'selected' : ''}>تلقائي · Auto</option>
+      <option value="rtl" ${state.direction === 'rtl' ? 'selected' : ''}>RTL</option>
+      <option value="ltr" ${state.direction === 'ltr' ? 'selected' : ''}>LTR</option></select></div>
+    <div class="sep"></div>
+    <h2>التراخيص والخطوط</h2>
+    <p>IBM Plex Sans Arabic و Inter مرخّصان بموجب OFL-1.1 من google/fonts. لا تُستخدم أي أصول محظورة.</p>
+    <p class="muted">الاعتماديات المسجلة: ${esc('m1/licences/registry.json')}</p>`;
+}
+
+function syncJobButtons() {
+  const busy = !!state.job && (state.job.status === 'queued' || state.job.status === 'running');
+  document.querySelectorAll('[data-job]').forEach(b => { b.disabled = busy || !state.activeId; });
+  $('btnPrimary').disabled = busy || !state.activeId;
+  if (state.job) status(`${state.job.operation}: ${state.job.stage} ${state.job.percent}%`, busy ? 'busy' : (state.job.status === 'failed' ? 'error' : ''));
+}
+
+async function startJob(operation, params = {}) {
+  if (!state.activeId) return;
+  try {
+    const j = await api(`/api/projects/${state.activeId}/jobs/${operation}`, { method: 'POST', body: { params } });
+    state.job = j;
+    syncJobButtons();
+    clearInterval(state.pollTimer);
+    state.pollTimer = setInterval(async () => {
+      try {
+        const cur = await api(`/api/jobs/${j.id}`);
+        state.job = cur;
+        renderPipeline();
+        syncJobButtons();
+        if (cur.status === 'done' || cur.status === 'failed') {
+          clearInterval(state.pollTimer);
+          await refresh();
+          status(cur.status === 'done' ? 'اكتملت المهمة · Done' : 'فشلت المهمة · Failed', cur.status === 'failed' ? 'error' : '');
+          if (cur.error) toast(cur.error, true);
+          if (state.view === 'captions') syncPreview(true);
+        }
+      } catch (err) { clearInterval(state.pollTimer); toast(err.message, true); }
+    }, 500);
+  } catch (err) { toast(err.message, true); status('خطأ · Error', 'error'); }
+}
+
+async function callCaption(method, path, body) {
+  try {
+    await api(`/api/projects/${state.activeId}/captions${path}`, { method, ...(body ? { body } : {}) });
+    await refresh();
+    syncPreview(true);
+  } catch (err) { toast(err.message, true); }
+}
+
+// Event wiring
+document.querySelector('.rail').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]');
+  if (b) navigate(b.dataset.view);
+});
+
+$('newProjectForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  try {
+    const r = await api('/api/projects', { method: 'POST', body: Object.fromEntries(fd) });
+    state.activeId = r.project.id;
+    state.selectedCard = null;
+    await refresh();
+    navigate('media');
+    toast('تم إنشاء المشروع · Project created');
+  } catch (err) { toast(err.message, true); }
+});
+
+$('projectList').addEventListener('click', async e => {
+  const row = e.target.closest('[data-project]');
+  if (!row) return;
+  state.activeId = row.dataset.project;
+  state.selectedCard = null;
+  await refresh();
+});
+
+$('mediaFile').addEventListener('change', async e => {
+  const f = e.target.files?.[0];
+  if (!f || !state.activeId) return;
+  const fd = new FormData(); fd.append('file', f);
+  try {
+    await api(`/api/projects/${state.activeId}/import`, { method: 'POST', body: fd });
+    await refresh();
+    toast('تم استيراد الوسائط · Media imported');
+  } catch (err) { toast(err.message, true); }
+  e.target.value = '';
+});
+
+document.addEventListener('click', async e => {
+  const jobBtn = e.target.closest('[data-job]');
+  if (jobBtn) { startJob(jobBtn.dataset.job); return; }
+  const row = e.target.closest('[data-card]');
+  if (row) {
+    state.selectedCard = row.dataset.card;
+    const c = state.doc?.captions?.cards.find(x => x.id === state.selectedCard);
+    if (c) { state.t = c.s; const v = $('previewVideo'); if (v) v.currentTime = c.s; syncPreview(state.exactFrame); }
+    renderInspector();
+    return;
+  }
+  const act = e.target.closest('[data-action]')?.dataset.action;
+  if (!act || !state.activeId) return;
+  const sel = state.doc?.captions?.cards.find(c => c.id === state.selectedCard);
+  if (act === 'rename') {
+    const name = $('renameInput').value.trim();
+    if (name) { await api(`/api/projects/${state.activeId}`, { method: 'PATCH', body: { name } }); await refresh(); }
+  } else if (act === 'cap-add') {
+    const dur = state.doc.cut_plan?.kept_total_s || 4;
+    await callCaption('POST', '', { s: Number(state.t.toFixed(3)), e: Number(Math.min(dur, state.t + 2).toFixed(3)), text: 'نص جديد' });
+  } else if (act === 'cap-save' && sel) {
+    await callCaption('PATCH', '/' + sel.id, { text: $('capText').value, s: Number($('capStart').value), e: Number($('capEnd').value) });
+  } else if (act === 'cap-split' && sel) {
+    await callCaption('POST', '/' + sel.id + '/split');
+  } else if (act === 'cap-merge' && sel) {
+    await callCaption('POST', '/' + sel.id + '/merge');
+  } else if (act === 'cap-delete' && sel) {
+    await callCaption('DELETE', '/' + sel.id);
+  } else if (act === 'style-save') {
+    await api(`/api/projects/${state.activeId}/style`, { method: 'PATCH', body: {
+      style: $('styleSelect').value, safe_zone: $('safeSelect').value,
+      position: { margin_x: Number($('posMargin').value), bottom: Number($('posBottom').value) } } });
+    await refresh(); syncPreview(true);
+  } else if (act === 'preview-render') {
+    startJob('preview');
+  } else if (act === 'save-prompt') {
+    await api(`/api/projects/${state.activeId}`, { method: 'PATCH', body: { initial_prompt: $('promptInput').value } });
+    await refresh(); toast('تم حفظ الإعدادات');
+  }
+});
+
+$('btnUndo').addEventListener('click', async () => {
+  await callCaption('POST', '/undo');
+});
+$('btnRedo').addEventListener('click', async () => {
+  await callCaption('POST', '/redo');
+});
+$('btnPrimary').addEventListener('click', () => startJob(state.view === 'export' ? 'pipe' : 'pipe'));
+document.addEventListener('change', e => {
+  if (e.target.id === 'dirSelect') {
+    state.direction = e.target.value;
+    sessionStorage.setItem('zkr_dir', state.direction);
+    applyDirection();
+  }
+});
+
+refresh();

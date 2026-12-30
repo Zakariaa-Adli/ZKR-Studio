@@ -134,6 +134,12 @@ def create_app(session_token: str | None = None, workspace: str | Path | None = 
     async def guard(request: Request, call_next):
         if request.url.path.startswith("/api/"):
             auth = request.headers.get("authorization", "")
+            # Browser media elements and download links cannot set an Authorization header;
+            # allow the session token as a query parameter on read-only asset GETs only.
+            if (not auth and request.method == "GET"
+                    and any(x in request.url.path for x in ("/media/proxy.mp4", "/preview/contact.jpg", "/exports/"))):
+                q = request.query_params.get("session", "")
+                auth = "Bearer " + q if q else ""
             expected = "Bearer " + app.state.token
             if not secrets.compare_digest(auth, expected):
                 return JSONResponse({"detail": "Unauthorized"}, status_code=401)
@@ -389,16 +395,20 @@ def create_app(session_token: str | None = None, workspace: str | Path | None = 
         with project_lock(p, "zkr-api"):
             try:
                 doc = captions._load(p)
-                if body.text is not None:
-                    captions.edit_text(p, card_id, body.text)
-                if body.s is not None or body.e is not None:
-                    c = captions._load(p)["cards"]
-                    cur = next((x for x in c if x["id"] == card_id), None)
-                    if not cur:
-                        raise HTTPException(404, "Card not found")
-                    captions.set_timing(p, card_id,
-                                        body.s if body.s is not None else cur["s"],
-                                        body.e if body.e is not None else cur["e"])
+                cur = next((x for x in doc["cards"] if x["id"] == card_id), None)
+                if not cur:
+                    raise HTTPException(404, "Card not found")
+                if body.text is not None and (body.s is not None or body.e is not None):
+                    captions.update_card(p, card_id, body.text,
+                                         body.s if body.s is not None else cur["s"],
+                                         body.e if body.e is not None else cur["e"])
+                else:
+                    if body.text is not None:
+                        captions.edit_text(p, card_id, body.text)
+                    if body.s is not None or body.e is not None:
+                        captions.set_timing(p, card_id,
+                                            body.s if body.s is not None else cur["s"],
+                                            body.e if body.e is not None else cur["e"])
                 return captions._load(p)
             except (ValueError, KeyError) as exc:
                 raise HTTPException(400, str(exc))
@@ -506,6 +516,7 @@ def create_app(session_token: str | None = None, workspace: str | Path | None = 
     def get_export(project_id: str, filename: str):
         return FileResponse(_safe_export(project_id, filename))
 
+    app.mount("/fonts", StaticFiles(directory=str(style.FONTS_DIR)), name="fonts")
     if UI_DIR.is_dir():
         app.mount("/", StaticFiles(directory=str(UI_DIR), html=True), name="ui")
     return app
