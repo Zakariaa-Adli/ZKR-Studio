@@ -33,8 +33,12 @@ def write_scene(pdir: Path, transparent: bool = False) -> Path:
     pdir = Path(pdir)
     doc = load_captions(pdir)
     dst = pdir / "render" / ("scene_overlay.html" if transparent else "scene.html")
+    from .m5 import motion as m5_motion, styles as m5_styles
+    resolved = m5_styles.resolve_project_style(pdir)
+    motion_doc = m5_motion.load_motion(pdir)
     dst.write_text(scene_html(doc["cards"], doc["style"], doc["safe_zone"], transparent=transparent,
-                              position=doc.get("position")), encoding="utf-8")
+                              position=doc.get("position"), style_config=resolved,
+                              motion_config=motion_doc), encoding="utf-8")
     return dst
 
 

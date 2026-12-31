@@ -161,7 +161,104 @@ HANDLERS: dict[str, Callable[[dict, Path | None, str], dict]] = {
     "qa_run": lambda a, p, w: {"qa": qa.verify_final(p)},
     "pipeline_run": lambda a, p, w: _pipeline(a, p),
     "lock_release": lambda a, p, w: {"released": release_lock(p, force=bool(a.get("force", True)))},
+
+    # --- M5 creative video intelligence ---
+    "styles_list": lambda a, p, w: _styles_list(),
+    "presets_list": lambda a, p, w: _presets_list(p),
+    "reframe_get": lambda a, p, w: {"reframe": read_json(p / "edit" / "reframe.json") if (p / "edit" / "reframe.json").is_file() else {}},
+    "motion_get": lambda a, p, w: {"motion": __import__("zkr.m5.motion", fromlist=["load_motion"]).load_motion(p)},
+    "style_apply": lambda a, p, w: _style_apply(a, p),
+    "preset_create": lambda a, p, w: _preset_create(a, p),
+    "preset_update": lambda a, p, w: _preset_update(a, p),
+    "preset_duplicate": lambda a, p, w: _preset_duplicate(a, p),
+    "preset_reset": lambda a, p, w: _preset_reset(a, p),
+    "reframe_plan": lambda a, p, w: _reframe_plan(a, p),
+    "reframe_override": lambda a, p, w: _reframe_override(a, p),
+    "motion_set": lambda a, p, w: _motion_set(a, p),
 }
+
+
+def _styles_list() -> dict:
+    from .m5 import motion, styles
+    return {"styles": [{"id": k, **v} for k, v in styles.STYLE_PRESETS.items()],
+            "builtins": styles.STYLE_PRESETS, "motion_presets": motion.MOTION_PRESETS,
+            "fonts": sorted(f.name for f in styles.FONTS_DIR.glob("*.ttf"))}
+
+
+def _presets_list(pdir: Path) -> dict:
+    from .m5 import styles
+    store = read_json(pdir / "design" / "presets.json") if (pdir / "design" / "presets.json").is_file() else {}
+    return {"presets": styles.list_presets(pdir),
+            "active_style": store.get("active_style", read_json(pdir / "project.json")["style"])}
+
+
+def _style_apply(a: dict, pdir: Path) -> dict:
+    from .m5 import styles
+    doc = validate_project(read_json(pdir / "project.json"))
+    st = a["style"]
+    if st not in styles.STYLE_PRESETS and st not in styles.STYLE_ALIASES and st not in styles._load_store(pdir)["presets"]:
+        raise CapabilityError("E_SCHEMA", f"Unknown style: {st}")
+    r = captions.set_style(pdir, st, a.get("safe_zone") or doc["safe_zone"], a.get("position"))
+    doc["style"] = st
+    if a.get("safe_zone"):
+        doc["safe_zone"] = a["safe_zone"]
+    validate_project(doc)
+    write_json(pdir / "project.json", doc)
+    return {"project": doc, "captions": r}
+
+
+def _preset_create(a: dict, pdir: Path) -> dict:
+    from .m5 import styles
+    created = styles.create_preset(pdir, a["name"], a["base_style"], a.get("overrides", {}))
+    return {"preset": {k: v for k, v in created.items() if k != "presets"}, "presets": created["presets"]}
+
+
+def _preset_update(a: dict, pdir: Path) -> dict:
+    from .m5 import styles
+    out = styles.update_preset(pdir, a["preset_id"], a.get("overrides", {}))
+    return {"preset": {k: v for k, v in out.items() if k != "presets"}, "presets": out["presets"]}
+
+
+def _preset_duplicate(a: dict, pdir: Path) -> dict:
+    from .m5 import styles
+    out = styles.duplicate_preset(pdir, a["preset_id"], a["name"])
+    return {"preset": {k: v for k, v in out.items() if k != "presets"}, "presets": out["presets"]}
+
+
+def _preset_reset(a: dict, pdir: Path) -> dict:
+    from .m5 import styles
+    return styles.reset_preset(pdir, a.get("preset_id"))
+
+
+def _reframe_plan(a: dict, pdir: Path) -> dict:
+    from .m5 import reframe
+    params = {k: v for k, v in a.items() if k != "project_id"}
+    return {"reframe": reframe.plan_reframe(pdir, **params)}
+
+
+def _reframe_override(a: dict, pdir: Path) -> dict:
+    from .m5 import reframe
+    f = pdir / "edit" / "reframe.json"
+    if not f.is_file():
+        raise CapabilityError("E_NOT_FOUND", "Run reframe_plan first")
+    doc = read_json(f)
+    kfs = doc.get("keyframes") or []
+    if not kfs:
+        raise CapabilityError("E_CONTRACT", "No reframe keyframes")
+    nearest = min(kfs, key=lambda k: abs(float(k["t"]) - float(a["t"])))
+    cw, ch = int(nearest["w"]), int(nearest["h"])
+    src_w, src_h = int(doc["source"]["width"]), int(doc["source"]["height"])
+    x = max(0.0, min(float(src_w - cw), float(a["x"])))
+    y = max(0.0, min(float(src_h - ch), float(a["y"])))
+    nearest.update({"x": round(x, 2), "y": round(y, 2), "manual": True})
+    write_json(f, doc)
+    return {"reframe": doc}
+
+
+def _motion_set(a: dict, pdir: Path) -> dict:
+    from .m5 import motion
+    return {"motion": motion.set_motion(pdir, a["preset"], bool(a.get("reduced_motion", False)),
+                                        a.get("entrance_ms"), a.get("exit_ms"))}
 
 
 def _patch_project(a: dict, pdir: Path) -> dict:

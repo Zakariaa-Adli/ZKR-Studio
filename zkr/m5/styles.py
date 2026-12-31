@@ -60,6 +60,9 @@ STYLE_PRESETS: dict[str, dict] = {
     },
 }
 
+# M2/M3 compatibility aliases; the five presets above are the M5 style kit.
+STYLE_ALIASES = {"zkr-bold-ar": "bold-social", "zkr-bilingual": "clean-editorial"}
+
 OVERRIDABLE = ("font_scale", "line_height", "max_chars", "bg", "bg_alpha", "ink", "accent",
                "outline_px", "radius_scale", "margin_x", "bottom", "align",
                "accent_bar", "pill", "uppercase_latin")
@@ -86,7 +89,7 @@ def validate_style_overrides(overrides: dict) -> dict:
 
 def resolve_style(style_id: str, overrides: dict | None = None, safe_zone_min_margin: float = 0.10,
                   safe_zone_min_bottom: float = 0.22) -> dict:
-    base = STYLE_PRESETS.get(style_id)
+    base = STYLE_PRESETS.get(STYLE_ALIASES.get(style_id, style_id))
     if not base:
         raise ValueError(f"Unknown style: {style_id}")
     out = dict(base)
@@ -154,6 +157,17 @@ def duplicate_preset(pdir: Path, preset_id: str, new_name: str) -> dict:
     if not src:
         raise ValueError("Preset to duplicate not found")
     return create_preset(pdir, new_name, src["base_style"], dict(src["overrides"]))
+
+
+def resolve_project_style(pdir: Path) -> dict:
+    """Resolve active project style (built-in or custom preset) with OFL font check."""
+    project = read_json(Path(pdir) / "project.json")
+    active = project["style"]
+    store = _load_store(pdir)
+    if active in store["presets"]:
+        p = store["presets"][active]
+        return resolve_style(p["base_style"], p["overrides"])
+    return resolve_style(active if active in STYLE_PRESETS or active in STYLE_ALIASES else "clean-editorial")
 
 
 def reset_preset(pdir: Path, preset_id: str | None = None) -> dict:

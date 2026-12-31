@@ -248,7 +248,9 @@ def set_timing(pdir: Path, card_id: str, start: float, end: float) -> dict:
 
 def set_style(pdir: Path, style: str, safe_zone: str, position: dict | None = None) -> dict:
     from .style import SAFE_ZONES, STYLES
-    if style not in STYLES or safe_zone not in SAFE_ZONES:
+    from .m5 import styles as m5_styles
+    known = set(STYLES) | set(m5_styles.STYLE_PRESETS) | set(m5_styles.STYLE_ALIASES) | set(m5_styles._load_store(pdir)["presets"])
+    if style not in known or safe_zone not in SAFE_ZONES:
         raise ValueError("Unknown style or safe-zone preset")
     pdir = Path(pdir)
     doc = _load(pdir)
