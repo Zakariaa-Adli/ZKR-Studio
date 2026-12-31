@@ -1,0 +1,84 @@
+{
+  "machine": "HP EliteBook 845 G8 / Ryzen 5 PRO 5650U / 15.3 GB RAM",
+  "stages": {
+    "probe": {
+      "elapsed_s": 0.576,
+      "peak_rss_mb": 49.5,
+      "disk_delta_mb": 0.89
+    },
+    "plan_cut": {
+      "elapsed_s": 0.658,
+      "peak_rss_mb": 100.4,
+      "disk_delta_mb": 1.05
+    },
+    "extract_audio": {
+      "elapsed_s": 0.513,
+      "peak_rss_mb": 50.6,
+      "disk_delta_mb": 0.72
+    },
+    "audio_master": {
+      "elapsed_s": 1.488,
+      "peak_rss_mb": 97.2,
+      "disk_delta_mb": 4.1
+    },
+    "reframe_plan_1": {
+      "elapsed_s": 1.45,
+      "peak_rss_mb": 124.3,
+      "disk_delta_mb": 1.32
+    },
+    "reframe_plan_2": {
+      "elapsed_s": 1.091,
+      "peak_rss_mb": 124.7,
+      "disk_delta_mb": 0.44
+    },
+    "render_final_1080x1920": {
+      "elapsed_s": 12.764,
+      "peak_rss_mb": 751.2,
+      "disk_delta_mb": 19.47
+    },
+    "export_subtitles": {
+      "elapsed_s": 0.428,
+      "peak_rss_mb": 57.1,
+      "disk_delta_mb": 1.0
+    },
+    "qa_run": {
+      "elapsed_s": 1.282,
+      "peak_rss_mb": 188.8,
+      "disk_delta_mb": 2.76
+    }
+  },
+  "reframe": {
+    "method": "yunet-face-aware",
+    "detected": 6,
+    "samples": 7,
+    "confidence_mean": 0.9223,
+    "warnings": 0,
+    "deterministic_hash": true
+  },
+  "qa": {
+    "ok": true,
+    "assertions": {
+      "video_h264": true,
+      "resolution_matches_render": true,
+      "pix_fmt_yuv420p": true,
+      "audio_aac_48k": true,
+      "loudness_within_1_lufs": true,
+      "true_peak_ok": true,
+      "safe_zone_ok": true,
+      "srt_exists": true,
+      "txt_exists": true
+    },
+    "loudness": {
+      "integrated_lufs": -13.9,
+      "true_peak_dbfs": -11.9,
+      "lra_lu": 20.0
+    },
+    "duration_s": 3.0
+  },
+  "outputs": {
+    "before_after": "m5/results/reframe_before_after.jpg",
+    "style_showcase": "m5/results/style_showcase.jpg"
+  },
+  "total_elapsed_s": 20.25,
+  "peak_stage_rss_mb": 751.2
+}
