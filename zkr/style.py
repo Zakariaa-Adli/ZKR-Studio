@@ -113,7 +113,8 @@ def scene_html(cards: list[dict], style_id: str, safe_zone: str, transparent: bo
     ink = s.get("ink", TOKENS["ink"]); accent = s.get("accent", TOKENS["accent"])
     bg_rgb = tuple(int(s.get("bg", "#101622")[i:i+2], 16) for i in (1, 3, 5))
     outline = int(s.get("outline_px", 0))
-    outline_css = f"-webkit-text-stroke:{outline}px rgba(7,10,15,0.9);" if outline else ""
+    # Use soft shadow rather than text-stroke so thin serif faces (Amiri) stay legible at caption sizes.
+    outline_css = f"text-shadow: 0 1px {max(1, outline)}px rgba(7,10,15,0.9);" if outline else ""
     m = motion_config or {"reduced_motion": False, "entrance_ms": 140, "exit_ms": 100,
                           "rise_px": 0, "accent_wipe": False}
     m_js = json.dumps({

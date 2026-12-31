@@ -12,6 +12,9 @@ const PATHS = {
   pause: '<path d="M7 5v10M13 5v10"/>',
   frame: '<rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M7 14h6"/>',
   plus: '<path d="M10 4v12M4 10h12"/>',
+  style: '<path d="M4 5h12M4 10h8M4 15h10"/><circle cx="15" cy="10" r="2"/>',
+  reframe: '<path d="M6 3H3v3M14 3h3v3M3 14v3h3M17 14v3h-3"/><rect x="7" y="7" width="6" height="6" rx="1"/>',
+  motion: '<path d="M3 10h3l2-5 3 10 2-5h4"/>',
 };
 
 export function icon(name) {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import urllib.request
 from pathlib import Path
 
@@ -34,6 +35,17 @@ def main() -> int:
                 f.write(r.read())
         manifest.append({**item, "size_bytes": dst.stat().st_size,
                          "sha256": hashlib.sha256(dst.read_bytes()).hexdigest()})
+    # Build a 3 s 1280x720 talking-head-style clip with real portrait + audio track
+    clip = ROOT / "m5" / "fixtures" / "portrait_clip.mp4"
+    if not clip.exists():
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "3",
+            "-i", str(ROOT / "m5" / "fixtures" / "ada_lovelace.jpg"),
+            "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=16000:duration=3",
+            "-vf", "scale=1280:-2,crop=1280:720:0:400",
+            "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-preset", "ultrafast",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-shortest", str(clip),
+        ], check=True)
     out = ROOT / "m5" / "fixtures" / "fixture_manifest.json"
     out.write_text(json.dumps({"files": manifest}, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"files": len(manifest), "bytes": sum(f["size_bytes"] for f in manifest)}, indent=2))

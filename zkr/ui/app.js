@@ -13,6 +13,7 @@ const state = {
   capabilities: null, projects: [], activeId: null, doc: null, view: 'projects',
   selectedCard: null, t: 0, playing: false, exactFrame: false, job: null,
   direction: sessionStorage.getItem('zkr_dir') || 'auto', pollTimer: null,
+  stylesInfo: null, presets: [], reframe: {}, motion: null,
 };
 
 function status(text, kind = '') {
@@ -41,6 +42,16 @@ async function refresh() {
       state.activeId = null;
       state.doc = null;
     }
+    if (state.activeId) {
+      const [s, p, rf, mo] = await Promise.allSettled([
+        api('/api/styles'), api(`/api/projects/${state.activeId}/presets`),
+        api(`/api/projects/${state.activeId}/reframe`), api(`/api/projects/${state.activeId}/motion`),
+      ]);
+      state.stylesInfo = s.status === 'fulfilled' ? s.value : null;
+      state.presets = p.status === 'fulfilled' ? p.value.presets : [];
+      state.reframe = rf.status === 'fulfilled' ? (rf.value.reframe || {}) : {};
+      state.motion = mo.status === 'fulfilled' ? mo.value.motion : null;
+    }
     renderAll();
   } catch (err) {
     status('خطأ · Error', 'error');
@@ -67,6 +78,9 @@ function renderAll() {
   renderSettings();
   renderPreviewShell();
   renderInspector();
+  renderStyle();
+  renderReframe();
+  renderMotion();
   syncJobButtons();
 }
 
@@ -354,6 +368,109 @@ function renderSettings() {
     <p class="muted">الاعتماديات المسجلة: ${esc('m1/licences/registry.json')}</p>`;
 }
 
+function renderStyle() {
+  const info = state.stylesInfo;
+  if (!info || !state.doc) return;
+  const list = $('presetList');
+  if (list && !list.dataset.built) {
+    list.innerHTML = info.styles.map(s => `<button type="button" class="list-row" data-style-id="${esc(s.id)}" aria-selected="false">
+      <span class="name">${esc(s.name)}</span><span class="muted">${esc(s.font_ar.replace('.ttf', ''))}</span></button>`).join('');
+    list.dataset.built = '1';
+  }
+  const active = state.doc.project.style;
+  list?.querySelectorAll('[data-style-id]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.styleId === active)));
+  const custom = state.presets.filter(p => !p.builtin);
+  if (custom.length && list) {
+    list.insertAdjacentHTML('beforeend', custom.map(p => `<button type="button" class="list-row" data-style-id="${esc(p.id)}" aria-selected="${p.id === active}">
+      <span class="name">${esc(p.name)}</span><span class="meta">custom</span></button>`).join(''));
+  }
+  const base = $('stBase');
+  if (base && !base.dataset.ready) {
+    base.innerHTML = info.styles.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    base.dataset.ready = '1';
+  }
+  const safe = $('stSafe');
+  if (safe && !safe.dataset.ready) {
+    safe.innerHTML = Object.entries(state.capabilities?.safe_zones || {}).map(([k, v]) =>
+      `<option value="${k}">${esc(v.label)}</option>`).join('');
+    safe.dataset.ready = '1';
+  }
+  safe && (safe.value = state.doc.project.safe_zone);
+  const cur = info.styles.find(s => s.id === active) || info.styles[0];
+  if (cur && $('stScale') && !$('stScale').dataset.touched) {
+    $('stScale').value = String(cur.font_scale); $('stLine').value = String(cur.line_height);
+    $('stAccent').value = cur.accent; $('stBg').value = cur.bg; $('stInk').value = cur.ink;
+    $('stAlign').value = cur.align;
+  }
+  ['stScale', 'stLine', 'stAccent', 'stBg', 'stInk', 'stAlign'].forEach(id => {
+    const el = $(id); if (el) el.dataset.touched = el.dataset.touched || '';
+  });
+  updateStylePreview();
+}
+
+function updateStylePreview() {
+  const cap = $('stylePreviewCaption');
+  if (!cap || !$('stScale')) return;
+  cap.style.fontSize = Math.round(Number($('stScale').value) * 360) + 'px';
+  cap.style.lineHeight = $('stLine').value;
+  cap.style.color = $('stInk').value;
+  cap.style.background = $('stBg').value;
+  cap.style.textAlign = $('stAlign').value;
+  cap.style.borderInlineStart = '3px solid ' + $('stAccent').value;
+  $('stScaleVal').textContent = Math.round(Number($('stScale').value) * 1000) / 10 + '%';
+  $('stLineVal').textContent = $('stLine').value;
+}
+
+function renderReframe() {
+  const rf = state.reframe;
+  const box = $('reframeStatus');
+  if (!box || !state.doc) return;
+  if (!rf.enabled) {
+    box.innerHTML = '<p class="muted">التأطير الذكي متوقف · حالياً تأطير مركزي حتمي.</p>';
+  } else {
+    const w = rf.warnings || [];
+    box.innerHTML = `<dl class="kv">
+      <dt>الطريقة</dt><dd>${esc(rf.method)}</dd>
+      <dt>العينات</dt><dd class="tabular">${rf.detected_samples || 0}/${rf.sample_count || 0} وجه · ثقة ${rf.confidence_mean || 0}</dd>
+      <dt>التحذيرات</dt><dd>${w.length ? esc(w.slice(0, 3).map(x => x.code).join(', ')) : 'لا يوجد'}</dd>
+    </dl>`;
+  }
+  const subj = $('rfSubject');
+  if (subj) {
+    const count = Math.max(1, Math.min(4, Math.ceil((rf.sample_count || 1) / 10)));
+    subj.innerHTML = '<option value="">تلقائي · الأكبر</option>' +
+      Array.from({ length: count }, (_, i) => `<option value="${i}">الشخص ${i + 1}</option>`).join('');
+  }
+  const track = $('cropTrack');
+  const keys = rf.keyframes || [];
+  if (track) {
+    const span = Math.max(1, rf.source?.width || 1);
+    track.innerHTML = keys.map(k => `<div class="crop-seg ${k.manual ? 'manual' : ''}"
+      style="left:${(k.x / span * 100).toFixed(2)}%;width:${(k.w / span * 100).toFixed(2)}%"
+      title="${esc(k.t)}s"></div>`).join('');
+  }
+  const ki = $('rfKeyIndex');
+  if (ki) {
+    ki.innerHTML = keys.map((k, i) => `<option value="${i}">${esc(k.t)}s${k.manual ? ' · يدوي' : ''}</option>`).join('');
+    const cur = keys[Number(ki.value) || 0];
+    if (cur) { $('rfX').value = String(Math.round(cur.x)); $('rfY').value = String(Math.round(cur.y)); }
+  }
+}
+
+function renderMotion() {
+  const sel = $('moPreset');
+  if (!sel || !state.motion) return;
+  if (!sel.dataset.ready) {
+    sel.innerHTML = Object.keys(state.stylesInfo?.motion_presets || {}).map(k =>
+      `<option value="${k}">${k}</option>`).join('');
+    sel.dataset.ready = '1';
+  }
+  sel.value = state.motion.preset;
+  $('moEnter').value = String(state.motion.entrance_ms);
+  $('moExit').value = String(state.motion.exit_ms);
+  $('moReduced').checked = !!state.motion.reduced_motion;
+}
+
 function syncJobButtons() {
   const busy = !!state.job && (state.job.status === 'queued' || state.job.status === 'running');
   document.querySelectorAll('[data-job]').forEach(b => { b.disabled = busy || !state.activeId; });
@@ -436,6 +553,20 @@ $('mediaFile').addEventListener('change', async e => {
 document.addEventListener('click', async e => {
   const jobBtn = e.target.closest('[data-job]');
   if (jobBtn) { startJob(jobBtn.dataset.job); return; }
+  const styleBtn = e.target.closest('[data-style-id]');
+  if (styleBtn) {
+    const sid = styleBtn.dataset.styleId;
+    $('stBase').value = sid;
+    const s = (state.stylesInfo?.styles || []).find(x => x.id === sid) || state.presets.find(x => x.id === sid);
+    if (s) {
+      const cfg = { ...s, ...(s.overrides || {}) };
+      $('stScale').value = String(cfg.font_scale || 0.046); $('stLine').value = String(cfg.line_height || 1.4);
+      $('stAccent').value = cfg.accent || '#38BDF8'; $('stBg').value = cfg.bg || '#101622';
+      $('stInk').value = cfg.ink || '#F8FAFC'; $('stAlign').value = cfg.align || 'center';
+      updateStylePreview();
+    }
+    return;
+  }
   const row = e.target.closest('[data-card]');
   if (row) {
     state.selectedCard = row.dataset.card;
@@ -471,6 +602,47 @@ document.addEventListener('click', async e => {
   } else if (act === 'save-prompt') {
     await api(`/api/projects/${state.activeId}`, { method: 'PATCH', body: { initial_prompt: $('promptInput').value } });
     await refresh(); toast('تم حفظ الإعدادات');
+  } else if (act === 'style-apply') {
+    await api(`/api/projects/${state.activeId}/style`, { method: 'PATCH', body: {
+      style: $('stBase').value, safe_zone: $('stSafe').value,
+      position: { margin_x: 0.12, bottom: 0.24 } } });
+    await refresh(); toast('تم تطبيق النمط');
+  } else if (act === 'preset-save') {
+    await api(`/api/projects/${state.activeId}/presets`, { method: 'POST', body: {
+      name: $('stBase').selectedOptions[0]?.textContent + ' مخصص',
+      base_style: $('stBase').value,
+      overrides: { accent: $('stAccent').value, bg: $('stBg').value, ink: $('stInk').value,
+                   font_scale: Number($('stScale').value), line_height: Number($('stLine').value),
+                   align: $('stAlign').value } } });
+    await refresh(); toast('تم حفظ النمط المخصص');
+  } else if (act === 'preset-duplicate') {
+    const custom = state.presets.find(p => !p.builtin);
+    if (custom) {
+      await api(`/api/projects/${state.activeId}/presets/${custom.id}/duplicate`,
+                { method: 'POST', body: { name: custom.name + ' نسخة' } });
+      await refresh();
+    }
+  } else if (act === 'preset-reset') {
+    await api(`/api/projects/${state.activeId}/presets/reset`, { method: 'POST', body: {} });
+    await refresh();
+  } else if (act === 'reframe-plan' || act === 'reframe-center') {
+    const enabled = act === 'reframe-plan';
+    startJob('reframe-plan', { enabled, framing_bias: Number($('rfBias').value),
+                               smoothing: Number($('rfSmooth').value),
+                               subject_index: $('rfSubject').value === '' ? null : Number($('rfSubject').value) });
+  } else if (act === 'reframe-override') {
+    const idx = Number($('rfKeyIndex').value || 0);
+    const k = state.reframe.keyframes?.[idx];
+    if (k) {
+      await api(`/api/projects/${state.activeId}/reframe/override`, { method: 'POST', body: {
+        t: k.t, x: Number($('rfX').value), y: Number($('rfY').value) } });
+      await refresh(); toast('تم تطبيق التجاوز اليدوي');
+    }
+  } else if (act === 'motion-save') {
+    await api(`/api/projects/${state.activeId}/motion`, { method: 'PATCH', body: {
+      preset: $('moPreset').value, reduced_motion: $('moReduced').checked,
+      entrance_ms: Number($('moEnter').value), exit_ms: Number($('moExit').value) } });
+    await refresh(); toast('تم تطبيق الحركة');
   }
 });
 
@@ -481,11 +653,37 @@ $('btnRedo').addEventListener('click', async () => {
   await callCaption('POST', '/redo');
 });
 $('btnPrimary').addEventListener('click', () => startJob(state.view === 'export' ? 'pipe' : 'pipe'));
+document.addEventListener('input', e => {
+  if (['stScale', 'stLine', 'stAccent', 'stBg', 'stInk', 'stAlign'].includes(e.target.id)) {
+    e.target.dataset.touched = '1';
+    updateStylePreview();
+  }
+  if (['rfBias', 'rfSmooth'].includes(e.target.id)) {
+    $(e.target.id === 'rfBias' ? 'rfBiasVal' : 'rfSmoothVal').textContent = e.target.value;
+  }
+});
+
 document.addEventListener('change', e => {
   if (e.target.id === 'dirSelect') {
     state.direction = e.target.value;
     sessionStorage.setItem('zkr_dir', state.direction);
     applyDirection();
+  }
+  if (e.target.id === 'rfKeyIndex') {
+    const k = state.reframe.keyframes?.[Number(e.target.value) || 0];
+    if (k) { $('rfX').value = String(Math.round(k.x)); $('rfY').value = String(Math.round(k.y)); }
+  }
+  const sid = e.target.closest?.('[data-style-id]')?.dataset.styleId;
+  if (sid) {
+    $('stBase').value = sid;
+    const s = (state.stylesInfo?.styles || []).find(x => x.id === sid) || state.presets.find(x => x.id === sid);
+    if (s) {
+      const cfg = { ...s, ...(s.overrides || {}) };
+      $('stScale').value = String(cfg.font_scale || 0.046); $('stLine').value = String(cfg.line_height || 1.4);
+      $('stAccent').value = cfg.accent || '#38BDF8'; $('stBg').value = cfg.bg || '#101622';
+      $('stInk').value = cfg.ink || '#F8FAFC'; $('stAlign').value = cfg.align || 'center';
+      updateStylePreview();
+    }
   }
 });
 

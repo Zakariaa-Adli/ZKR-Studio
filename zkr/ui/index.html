@@ -28,6 +28,9 @@
       <button type="button" class="nav-item" data-view="projects" aria-current="page"><span class="icon" data-icon="folder"></span><span class="label">المشاريع · Projects</span></button>
       <button type="button" class="nav-item" data-view="media"><span class="icon" data-icon="film"></span><span class="label">الوسائط والخط الزمني</span></button>
       <button type="button" class="nav-item" data-view="captions"><span class="icon" data-icon="caption"></span><span class="label">الترجمة · Captions</span></button>
+      <button type="button" class="nav-item" data-view="style"><span class="icon" data-icon="style"></span><span class="label">النمط · Style</span></button>
+      <button type="button" class="nav-item" data-view="reframe"><span class="icon" data-icon="reframe"></span><span class="label">التأطير الذكي · Reframe</span></button>
+      <button type="button" class="nav-item" data-view="motion"><span class="icon" data-icon="motion"></span><span class="label">الحركة · Motion</span></button>
       <button type="button" class="nav-item" data-view="pipeline"><span class="icon" data-icon="steps"></span><span class="label">المعالجة · Pipeline</span></button>
       <button type="button" class="nav-item" data-view="export"><span class="icon" data-icon="export"></span><span class="label">التصدير · Export</span></button>
       <button type="button" class="nav-item" data-view="settings"><span class="icon" data-icon="settings"></span><span class="label">الإعدادات · Settings</span></button>
@@ -86,6 +89,83 @@
             <button type="button" class="btn" data-job="audio-master">إتقان الصوت · Master</button>
             <button type="button" class="btn" data-job="preview">معاينة الإطارات · Preview</button>
           </div>
+        </section>
+
+        <section class="view" id="view-style" aria-labelledby="h-style">
+          <h1 id="h-style">النمط والهوية · Style Kit</h1>
+          <div class="style-grid">
+            <div>
+              <h2>الأنماط الأصلية</h2>
+              <div class="list-rows" id="presetList"></div>
+              <div class="sep"></div>
+              <h2>تخصيص النمط</h2>
+              <div class="field"><label for="stBase">النمط الأساسي</label><select id="stBase"></select></div>
+              <div class="row">
+                <div class="field"><label for="stAccent">اللون المميز</label><input id="stAccent" type="color" value="#38BDF8"></div>
+                <div class="field"><label for="stBg">لون الخلفية</label><input id="stBg" type="color" value="#101622"></div>
+                <div class="field"><label for="stInk">لون النص</label><input id="stInk" type="color" value="#F8FAFC"></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="stScale">حجم الخط <span id="stScaleVal"></span></label><input id="stScale" type="range" min="0.032" max="0.068" step="0.002"></div>
+                <div class="field"><label for="stLine">تباعد الأسطر <span id="stLineVal"></span></label><input id="stLine" type="range" min="1.2" max="1.6" step="0.05"></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="stAlign">المحاذاة</label><select id="stAlign"><option value="start">بداية · Start</option><option value="center">وسط · Center</option><option value="end">نهاية · End</option></select></div>
+                <div class="field"><label for="stSafe">المنطقة الآمنة</label><select id="stSafe"></select></div>
+              </div>
+              <div class="row">
+                <button type="button" class="btn primary" data-action="style-apply">تطبيق النمط</button>
+                <button type="button" class="btn" data-action="preset-save">حفظ نمط مخصص</button>
+                <button type="button" class="btn" data-action="preset-duplicate">تكرار</button>
+                <button type="button" class="btn danger" data-action="preset-reset">إعادة ضبط</button>
+              </div>
+            </div>
+            <div>
+              <h2>معاينة حية</h2>
+              <div class="style-preview"><div id="stylePreviewCaption" lang="ar" dir="rtl">مرحباً بكم في استوديو ZKR — نص تجريبي بالعربية</div></div>
+              <p class="muted">خطوط OFL-1.1 مرخّصة: IBM Plex Sans Arabic، Cairo، Amiri، Aref Ruqaa، Inter، Instrument Serif، Space Grotesk.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-reframe" aria-labelledby="h-reframe">
+          <h1 id="h-reframe">التأطير الذكي · Face-Aware Reframe</h1>
+          <div class="row" style="margin-block-end:16px">
+            <button type="button" class="btn primary" data-action="reframe-plan">تحليل الوجوه وبناء المسار</button>
+            <button type="button" class="btn" data-action="reframe-center">إعادة للتأطير المركزي</button>
+          </div>
+          <div id="reframeStatus"></div>
+          <div class="sep"></div>
+          <div class="row">
+            <div class="field"><label for="rfSubject">الشخص المفضّل</label><select id="rfSubject"><option value="">تلقائي · الأكبر</option></select></div>
+            <div class="field"><label for="rfBias">انحياز التأطير <span id="rfBiasVal"></span></label><input id="rfBias" type="range" min="0.15" max="0.55" step="0.05" value="0.30"></div>
+            <div class="field"><label for="rfSmooth">التنعيم <span id="rfSmoothVal"></span></label><input id="rfSmooth" type="range" min="0" max="0.9" step="0.1" value="0.5"></div>
+          </div>
+          <div class="sep"></div>
+          <h2>مسار القص · Crop path</h2>
+          <div class="crop-track" id="cropTrack" aria-label="مسار القص"></div>
+          <div class="row" style="margin-block-start:12px">
+            <div class="field"><label for="rfKeyIndex">نقطة مفتاحية</label><select id="rfKeyIndex"></select></div>
+            <div class="field"><label for="rfX">إزاحة أفقية (px)</label><input id="rfX" type="number" min="0" step="1"></div>
+            <div class="field"><label for="rfY">إزاحة رأسية (px)</label><input id="rfY" type="number" min="0" step="1"></div>
+            <button type="button" class="btn" data-action="reframe-override">تطبيق التجاوز اليدوي</button>
+          </div>
+          <p class="muted">الكشف اختياري تماماً؛ عند عدم وجود وجه أو انخفاض الثقة يُستخدم التأطير المركزي مع تحذير واضح. لا يُعدّل الملف الأصلي.</p>
+        </section>
+
+        <section class="view" id="view-motion" aria-labelledby="h-motion">
+          <h1 id="h-motion">الحركة الخفيفة · Lightweight Motion</h1>
+          <div class="field"><label for="moPreset">تأثير الحركة</label><select id="moPreset"></select></div>
+          <div class="row">
+            <div class="field"><label for="moEnter">مدة الدخول (ms)</label><input id="moEnter" type="number" min="0" max="600" step="20"></div>
+            <div class="field"><label for="moExit">مدة الخروج (ms)</label><input id="moExit" type="number" min="0" max="600" step="20"></div>
+          </div>
+          <div class="field"><label><input id="moReduced" type="checkbox"> تقليل الحركة · Reduced motion</label></div>
+          <div class="row">
+            <button type="button" class="btn primary" data-action="motion-save">تطبيق الحركة</button>
+            <button type="button" class="btn" data-job="preview">معاينة الإطارات</button>
+          </div>
+          <p class="muted">حركة حتمية تُحسب من الزمن لا من ساعة الجهاز؛ المعاينة والتصدير يستخدمان المحرّك نفسه.</p>
         </section>
 
         <section class="view" id="view-pipeline" aria-labelledby="h-pipeline">
