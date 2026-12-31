@@ -35,7 +35,7 @@ JOB_ALIASES = {
     "plan-cut": "plan_cut", "extract-audio": "extract_audio",
     "audio-master": "audio_master", "preview": "preview_render",
     "render-final": "render_final", "export": "export_subtitles",
-    "qa": "qa_run", "pipe": "pipeline_run",
+    "qa": "qa_run", "pipe": "pipeline_run", "reframe-plan": "reframe_plan",
 }
 OPERATIONS = {k for k, c in CAPABILITIES.items() if c["resource"] == "job"} | set(JOB_ALIASES)
 
@@ -319,8 +319,52 @@ def create_app(session_token: str | None = None, workspace: str | Path | None = 
 
     @app.patch("/api/projects/{project_id}/style")
     def patch_style(project_id: str, body: StylePatch):
-        r = cap("style_set", {"project_id": project_id, **body.model_dump(exclude_none=True)})
-        return {"project": r.get("project"), "captions": r["captions"]}
+        return cap("style_apply", {"project_id": project_id, **body.model_dump(exclude_none=True)})
+
+    # --- M5 creative workspaces (all delegate to the unified service layer) ---
+    @app.get("/api/styles")
+    def styles_info():
+        return cap("styles_list")
+
+    @app.get("/api/projects/{project_id}/presets")
+    def presets_list(project_id: str):
+        return cap("presets_list", {"project_id": project_id})
+
+    @app.post("/api/projects/{project_id}/presets", status_code=201)
+    def preset_create(project_id: str, body: dict):
+        return cap("preset_create", {"project_id": project_id, **body})
+
+    @app.patch("/api/projects/{project_id}/presets/{preset_id}")
+    def preset_update(project_id: str, preset_id: str, body: dict):
+        return cap("preset_update", {"project_id": project_id, "preset_id": preset_id, **body})
+
+    @app.post("/api/projects/{project_id}/presets/{preset_id}/duplicate")
+    def preset_duplicate(project_id: str, preset_id: str, body: dict):
+        return cap("preset_duplicate", {"project_id": project_id, "preset_id": preset_id,
+                                        "name": body.get("name", "Copy")})
+
+    @app.post("/api/projects/{project_id}/presets/reset")
+    def preset_reset(project_id: str, body: dict | None = None):
+        args = {"project_id": project_id}
+        if body and body.get("preset_id"):
+            args["preset_id"] = body["preset_id"]
+        return cap("preset_reset", args)
+
+    @app.get("/api/projects/{project_id}/reframe")
+    def reframe_get(project_id: str):
+        return cap("reframe_get", {"project_id": project_id})
+
+    @app.post("/api/projects/{project_id}/reframe/override")
+    def reframe_override(project_id: str, body: dict):
+        return cap("reframe_override", {"project_id": project_id, **body})
+
+    @app.get("/api/projects/{project_id}/motion")
+    def motion_get(project_id: str):
+        return cap("motion_get", {"project_id": project_id})
+
+    @app.patch("/api/projects/{project_id}/motion")
+    def motion_set(project_id: str, body: dict):
+        return cap("motion_set", {"project_id": project_id, **body})
 
     @app.get("/api/projects/{project_id}/media/proxy.mp4")
     def proxy_video(project_id: str):
@@ -344,8 +388,11 @@ def create_app(session_token: str | None = None, workspace: str | Path | None = 
         from .captions import _load as load_captions
         cap_doc = load_captions(pdir)
         scene = pdir / "render" / "preview_frame.html"
+        from .m5 import motion as m5_motion, styles as m5_styles
         scene.write_text(style.scene_html(cap_doc["cards"], cap_doc["style"], cap_doc["safe_zone"],
-                                          transparent=False, position=cap_doc.get("position")), encoding="utf-8")
+                                          transparent=False, position=cap_doc.get("position"),
+                                          style_config=m5_styles.resolve_project_style(pdir),
+                                          motion_config=m5_motion.load_motion(pdir)), encoding="utf-8")
         out = pdir / "render" / "preview" / "frame"
         out.mkdir(parents=True, exist_ok=True)
         for f in out.glob("*.jpg"):

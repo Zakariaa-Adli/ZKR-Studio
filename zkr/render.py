@@ -33,8 +33,12 @@ def write_scene(pdir: Path, transparent: bool = False) -> Path:
     pdir = Path(pdir)
     doc = load_captions(pdir)
     dst = pdir / "render" / ("scene_overlay.html" if transparent else "scene.html")
+    from .m5 import motion as m5_motion, styles as m5_styles
+    resolved = m5_styles.resolve_project_style(pdir)
+    motion_doc = m5_motion.load_motion(pdir)
     dst.write_text(scene_html(doc["cards"], doc["style"], doc["safe_zone"], transparent=transparent,
-                              position=doc.get("position")), encoding="utf-8")
+                              position=doc.get("position"), style_config=resolved,
+                              motion_config=motion_doc), encoding="utf-8")
     return dst
 
 
@@ -45,7 +49,18 @@ def prepare_footage(pdir: Path, width: int, height: int, fps: int = 30) -> Path:
     src = source_path(pdir)
     expr = "+".join(f"between(t,{s:.3f},{e:.3f})" for s, e in plan["kept"])
     dst = pdir / "cache" / "footage_cut.mp4"
-    vf = (f"select='{expr}',setpts=N/({fps}*TB),"
+    # Optional face-aware crop runs BEFORE select/setpts so its keyframe t uses source time.
+    crop_prefix = ""
+    reframe_file = pdir / "edit" / "reframe.json"
+    if reframe_file.is_file():
+        from .m5.reframe import crop_expressions
+        rf = read_json(reframe_file)
+        if rf.get("enabled") and rf.get("keyframes"):
+            x_expr, y_expr = crop_expressions(rf)
+            cw, ch = int(rf["keyframes"][0]["w"]), int(rf["keyframes"][0]["h"])
+            crop_prefix = f"crop={cw}:{ch}:x='{x_expr}':y='{y_expr}',"
+    vf = (crop_prefix +
+          f"select='{expr}',setpts=N/({fps}*TB),"
           f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
           f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=#070A0F,format=yuv420p")
     _checked(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-an", "-vf", vf,

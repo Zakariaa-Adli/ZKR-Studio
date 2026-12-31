@@ -10,8 +10,9 @@ ZKR Studio is an original desktop studio for turning talking-head footage into c
 | M1 — Feasibility spike | Complete, **conditional GO** (`m1/M1_REPORT.md`); 13/13 automated tests passing |
 | M2 — Core pipeline MVP | Implemented on `m2/core-pipeline` (PR #3, open); 60 s offline acceptance 9/9 assertions |
 | M3 — Desktop application | Implemented on `m3/desktop-ui` (PR #4, open); local FastAPI + Chrome app window, RTL caption editor |
-| M4 — Cross-agent bridge | Implemented on `m4/cross-agent-bridge` (PR #5); versioned capability manifest, MCP stdio, 4 agent configs |
-| Merge state | PRs are not merged automatically; merge M2 → M3 → M4 in order |
+| M4 - Cross-agent bridge | Implemented on `m4/cross-agent-bridge` (PR #5); 34-capability manifest, MCP stdio, 4 agent configs |
+| M5 - Creative video intelligence | Implemented on `m5/creative-video-intelligence`; 5 original OFL style presets, YuNet face-aware 9:16 reframing, deterministic motion; 52/52 tests passing |
+| Merge state | PRs are not merged automatically; merge M4 (PR #5) before M5 |
 
 The default visual language follows the ZAKARIAA brand tokens (`#070A0F` obsidian canvas, `#101622` surfaces, `#38BDF8` sky accent, `#2DD4BF` verified teal, `#F59E0B` warning amber). No logo or restricted asset is invented or bundled.
 
@@ -95,7 +96,8 @@ Architecture decisions: `docs/decisions/ADR-001…008.md`; UI design direction: 
 | **Verified in M1** | Isolated Python 3.12 runtime; FFmpeg audio cleanup and two-pass `-14 LUFS` loudness master; silence/cut planning; offline faster-whisper and whisper.cpp transcription with measured WER/CER; deterministic Chrome `frame(t)` caption rendering with independently licensed OFL fonts; safe-zone pixel QA; SRT export; end-to-end offline 30 s 1080×1920 chain. |
 | **Implemented in M2/M3** (PR #3/#4 open) | Versioned project contracts, media import/probe, silence cut, offline ASR, Arabic/Darija-aware captions with manual editing and undo/redo, styles and safe zones, preview/final Chrome compositor, SRT/TXT export, final MP4 QA, dark desktop UI, `zkr` CLI. |
 | **Implemented in M4** (PR #5 open) | Versioned 34-capability manifest, unified service layer for CLI/API/MCP, official MCP stdio server (read-only by default), cross-process project locking and job ownership, generated configs for OpenCode, Claude Code, Codex and Gemini CLI (protocol-level tested; real host clients untested). |
-| **Proposed later (M5–M7)** | Expanded original style kit, face-aware reframe, lightweight motion, optional DeepFilterNet denoise, CapCut/OTIO export, installer. |
+| **Implemented in M5** | Five original OFL style presets + custom presets, optional YuNet (232 KB, MIT) face-aware 9:16 reframing with smoothing/fallbacks/manual overrides, deterministic reduced-motion-safe motion, focused Style/Reframe/Motion UI workspaces, 46-capability CLI/API/MCP parity. |
+| **Proposed later (M6–M7)** | Optional DeepFilterNet denoise, licence-reviewed local TTS / voice cloning (Fish Audio optional only), CapCut/OTIO export, installer. |
 | **Experimental / unresolved** | Darija ASR accuracy (no labelled transcript set yet), `whisper.cpp` word timestamps, background matting / "words behind speaker", semantic shot search, local TTS and voice cloning (Fish Audio optional only, licence review required), local LLM helper. |
 | **Optional paid (never mandatory)** | fal.ai generated scenes, Adobe Enhance Speech, cloud agents, Fish Audio API. Disabled by default; any metered call requires explicit consent and a visible cost estimate. |
 
@@ -218,12 +220,14 @@ To reproduce the environment on a clean machine, install `uv` and Node 24, then 
 ## Testing
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q m1\tests m2\tests m3\tests m4\tests
+.\.venv\Scripts\python.exe -m pytest -q m1\tests m2\tests m3\tests m4\tests m5\tests
 ```
 
-**Current result on `m4/cross-agent-bridge`: 41/41 passed** (M1 13, M2 13, M3 4, M4 11). Covers runtime compatibility, fixture hashes, audio loudness/encode, perceptual frame determinism, offline ASR, 60 s acceptance contracts, FastAPI auth/security/jobs, real Chrome UI interaction (RTL, live sync, undo/redo, exact frame), capability manifest consistency, MCP stdio protocol via the official SDK, cross-process lock conflicts/stale recovery, job ownership, and adapter configuration generation.
+**Current result on `m5/creative-video-intelligence`: 52/52 passed** (M1 13, M2 13, M3 4, M4 11, M5 11). Covers runtime compatibility, fixture hashes, audio loudness/encode, perceptual frame determinism, offline ASR, 60 s acceptance contracts, FastAPI auth/security/jobs, real Chrome UI interaction (RTL, live sync, undo/redo, exact frame), capability manifest consistency, MCP stdio protocol via the official SDK, cross-process locking, job ownership, adapter configurations, original style presets, deterministic motion, real-portrait YuNet detection and fallbacks, and M5 UI workspaces.
 
-Launch the desktop app with `.\.venv\Scripts\python.exe -m zkr.launcher`.
+**Windows Smart App Control note:** if your machine blocks the unsigned `.venv\Scripts\python.exe` (Smart App Control enforcement), do not disable system security; run the pinned managed CPython 3.12 interpreter with the project's site-packages on `PYTHONPATH` (exact commands in `m5/M5_REPORT.md` §5).
+
+Launch the desktop app with `python -m zkr.launcher` from the isolated environment.
 
 ---
 
@@ -260,7 +264,7 @@ ZKR-Studio/
 | M2 | Core pipeline MVP: projects, import, probe, silence cut, offline ASR, captions + manual editing, styling/safe zones, preview/render, SRT/TXT, final MP4 QA | Implemented (`m2/core-pipeline`, PR #3 open) |
 | M3 | Dark Windows desktop UI, RTL caption editor, live preview, local FastAPI | Implemented (`m3/desktop-ui`, PR #4 open) |
 | M4 | Unified 34-capability manifest, CLI/API/MCP service layer, MCP stdio, 4 agent configs, cross-process locking | Implemented (`m4/cross-agent-bridge`, PR #5 open) |
-| M5 | Original style kit, face-aware reframe, lightweight motion | Planned |
+| M5 | Original style kit, face-aware reframe, lightweight motion | Implemented (`m5/creative-video-intelligence`); 52/52 tests |
 | M6 | Optional denoise, local TTS / voice cloning (opt-in only) | Planned |
 | M7 | CapCut/OTIO export, packaging and release hardening | Planned |
 
@@ -277,6 +281,22 @@ ZKR-Studio/
 - **Idle-machine frame benchmark** remains blocked by an unrelated Remotion render in `My Videos`; all measurements include conservative CPU contention (`m3/results/idle_benchmark_status.md`).
 - **M4 real agent host connections are untested.** Protocol-level MCP tests pass for all four agent config contracts; launching each host binary with its generated config is a separate verification step.
 - **Single active heavy job per project** across processes by design (16 GB RAM protection).
+- **Sampled face detection** (0.5 s default) can miss very fast subject motion; low-light/profile faces fall back to centre crop with a warning.
+- **Windows Smart App Control** may block the unsigned virtualenv `python.exe` on some systems; see `m5/M5_REPORT.md` §5 for the verified non-invasive workaround.
+
+---
+
+## M5 creative benchmark (target hardware)
+
+Real-portrait 3 s 1280×720 clip → 1080×1920 final render (`m5/results/benchmark.json`):
+
+| Stage | Wall time | Peak RSS |
+| --- | --- | --- |
+| YuNet face-aware crop plan (7 samples) | 1.45 s | 124.7 MB |
+| render_final 1080×1920 | 12.76 s | 751.2 MB |
+| audio master / QA / exports | ≤ 1.5 s each | ≤ 189 MB |
+
+Detection: **6/7 samples**, mean confidence **0.9223**, 0 warnings, identical crop-path SHA256 on re-run; final QA **9/9 assertions pass**, `-13.9 LUFS`, `-11.9 dBTP`, 0 safe-zone violations. Visual evidence: `m5/results/reframe_before_after.jpg`, `m5/results/style_showcase.jpg`, `m5/results/screenshots/05–07-*.png`.
 
 ---
 
@@ -333,6 +353,9 @@ Attribution:
 - **faster-whisper / CTranslate2 / PyAV / requests** — MIT / MIT / BSD-3-Clause / Apache-2.0.
 - **whisper.cpp** and Whisper-derived model weights — MIT (upstream OpenAI Whisper MIT); verify per-weight provenance before public redistribution.
 - **MCP Python SDK (`mcp==2.4.1`)** and its transitive dependencies — MIT / BSD / Apache-2.0 / PSF-2.0; recorded in `m1/licences/registry.json`.
+- **OpenCV (`opencv-python-headless==5.1.0.95`, Apache-2.0)** and **YuNet ONNX model (MIT, © Shiqi Yu, 232 KB)** — optional CPU face detection.
+- **Aref Ruqaa, Cairo, Amiri, Instrument Serif, Space Grotesk** — SIL OFL 1.1 from `google/fonts`, full licence texts in `m1/assets/fonts/`.
+- **Ada Lovelace / Marie Curie public-domain portraits** — Wikimedia Commons; real-media face detection fixtures only.
 - **IBM Plex Sans Arabic** and **Inter** — SIL Open Font License 1.1, obtained directly from `google/fonts`; full licence texts in `m1/assets/fonts/`.
 - **FLEURS** (`google/fleurs`) — CC BY 4.0; test fixtures only.
 - **Moroccan Darija ASR Wikipedia** (`anasmoutaoikil/Moroccan-Darija-ASR-Wikipedia`) — CC BY-SA 4.0; test fixture only, attributed to its contributors and cited via `https://anasmtk.dev/posts/darija-forced-alignment/`.

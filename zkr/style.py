@@ -90,61 +90,88 @@ def safe_zone_check_overlay(overlay_png: Path, preset: str, overlay_y: int,
 
 
 def scene_html(cards: list[dict], style_id: str, safe_zone: str, transparent: bool = False,
-               position: dict | None = None) -> str:
+               position: dict | None = None, style_config: dict | None = None,
+               motion_config: dict | None = None) -> str:
     """Generate an original, pure frame(t) HTML compositor scene (no wall-clock animation)."""
-    if style_id not in STYLES:
-        raise ValueError(f"Unknown style: {style_id}")
     if safe_zone not in SAFE_ZONES:
         raise ValueError(f"Unknown safe zone: {safe_zone}")
-    s = STYLES[style_id]
+    s = style_config or STYLES.get(style_id)
+    if not s:
+        raise ValueError(f"Unknown style: {style_id}")
     z = SAFE_ZONES[safe_zone]
     import json
     payload = json.dumps([{"s": c["s"], "e": c["e"], "text": c["text"], "rtl": c.get("rtl", False)}
                           for c in cards], ensure_ascii=False)
-    # Safe-zone preset constrains caption margins; no web fonts or network requests.
-    margin_x = max(s["margin_x"], z["side_x"] + 0.02)
-    bottom = max(s["bottom"], z["bottom"] + 0.02)
+    margin_x = max(float(s.get("margin_x", 0.10)), z["side_x"] + 0.02)
+    bottom = max(float(s.get("bottom", 0.22)), z["bottom"] + 0.02)
     if position:
         if position.get("margin_x") is not None:
             margin_x = min(0.30, max(z["side_x"] + 0.02, float(position["margin_x"])))
         if position.get("bottom") is not None:
             bottom = min(0.70, max(z["bottom"] + 0.02, float(position["bottom"])))
     bg = "transparent" if transparent else TOKENS["bg"]
+    ink = s.get("ink", TOKENS["ink"]); accent = s.get("accent", TOKENS["accent"])
+    bg_rgb = tuple(int(s.get("bg", "#101622")[i:i+2], 16) for i in (1, 3, 5))
+    outline = int(s.get("outline_px", 0))
+    # Use soft shadow rather than text-stroke so thin serif faces (Amiri) stay legible at caption sizes.
+    outline_css = f"text-shadow: 0 1px {max(1, outline)}px rgba(7,10,15,0.9);" if outline else ""
+    m = motion_config or {"reduced_motion": False, "entrance_ms": 140, "exit_ms": 100,
+                          "rise_px": 0, "accent_wipe": False}
+    m_js = json.dumps({
+        "reduced": bool(m.get("reduced_motion", False)),
+        "ent": max(0, int(m.get("entrance_ms", 0))) / 1000.0,
+        "ex": max(0, int(m.get("exit_ms", 0))) / 1000.0,
+        "rise": float(m.get("rise_px", 0)),
+        "accentWipe": bool(m.get("accent_wipe", False)),
+        "lowerThird": bool(m.get("lower_third", False)),
+    })
     return f"""<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <style>
-@font-face {{ font-family: 'ZKRArabic'; src: url('/fonts/{s["font_ar"]}') format('truetype'); }}
-@font-face {{ font-family: 'ZKRLatin'; src: url('/fonts/{s["font_latin"]}') format('truetype'); }}
+@font-face {{ font-family: 'ZKRArabic'; src: url('/fonts/{s.get("font_ar", "IBMPlexSansArabic-Regular.ttf")}') format('truetype'); }}
+@font-face {{ font-family: 'ZKRLatin'; src: url('/fonts/{s.get("font_latin", "Inter-Variable.ttf")}') format('truetype'); }}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 html, body {{ width: 100%; height: 100%; overflow: hidden; background: {bg}; }}
-#stage {{ position: relative; width: 100%; height: 100%; background: {bg}; color: {TOKENS["ink"]}; }}
-#bar {{ position: absolute; top: 0; left: 0; width: 0; height: 6px; background: {TOKENS["accent"]}; display: {'block' if s['accent_bar'] else 'none'}; }}
+#stage {{ position: relative; width: 100%; height: 100%; background: {bg}; color: {ink}; }}
+#bar {{ position: absolute; top: 0; left: 0; width: 0; height: 6px; background: {accent}; display: {'block' if s.get('accent_bar') else 'none'}; }}
 #caption {{
   position: absolute; left: {margin_x * 100:.2f}%; right: {margin_x * 100:.2f}%; bottom: {bottom * 100:.2f}%;
-  padding: 0.06em 0.07em; text-align: center; line-height: 1.35;
+  padding: 0.06em 0.07em; text-align: {s.get('align', 'center')}; line-height: {s.get('line_height', 1.35)};
   font-family: 'ZKRArabic', 'ZKRLatin', sans-serif;
-  background: rgba(16, 22, 34, {s['bg_alpha']}); border-radius: 0.16em;
-  direction: rtl; unicode-bidi: plaintext;
+  background: rgba({bg_rgb[0]}, {bg_rgb[1]}, {bg_rgb[2]}, {float(s.get('bg_alpha', 0.9))});
+  border-radius: {float(s.get('radius_scale', 0.012)) * 100:.2f}cqw;
+  direction: rtl; unicode-bidi: plaintext; {outline_css}
 }}
+#accentline {{ position: absolute; left: {margin_x * 100:.2f}%; right: {margin_x * 100:.2f}%;
+  bottom: {bottom * 100 - 1.2:.2f}%; height: 2px; background: {accent}; transform-origin: center;
+  transform: scaleX(0); pointer-events: none; }}
 </style>
 </head>
 <body>
-<div id="stage"><div id="bar"></div><div id="caption"></div></div>
+<div id="stage"><div id="bar"></div><div id="caption"></div><div id="accentline"></div></div>
 <script>
 const CARDS = {payload};
+const MOTION = {m_js};
+function easeOut(x) {{ x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }}
 window.drawZkrFrame = function(t, total) {{
   const card = CARDS.find(c => t >= c.s && t < c.e) || null;
-  const w = document.getElementById('stage').clientWidth;
+  const stage = document.getElementById('stage');
+  const w = stage.clientWidth;
   const cap = document.getElementById('caption');
-  cap.style.fontSize = Math.max(18, Math.round(w * {s['font_scale']})) + 'px';
-  cap.style.borderRadius = Math.round(w * {s['radius_scale']}) + 'px';
+  cap.style.fontSize = Math.max(16, Math.round(w * {float(s.get('font_scale', 0.048))})) + 'px';
   cap.style.visibility = card ? 'visible' : 'hidden';
-  if (card) {{
-    cap.textContent = card.text;
-    cap.style.direction = card.rtl ? 'rtl' : 'ltr';
+  let op = 1, dy = 0, acc = 1;
+  if (card && !MOTION.reduced) {{
+    if (MOTION.ent > 0 && t < card.s + MOTION.ent) {{ const p = easeOut((t - card.s) / MOTION.ent); op *= p; dy += MOTION.rise * (1 - p) * (w / 360); }}
+    if (MOTION.ex > 0 && t > card.e - MOTION.ex) {{ op *= easeOut((card.e - t) / MOTION.ex); }}
+    acc = MOTION.accentWipe && MOTION.ent > 0 ? easeOut((t - card.s) / MOTION.ent) : 1;
   }}
+  cap.style.opacity = op.toFixed(4);
+  cap.style.transform = 'translateY(' + dy.toFixed(2) + 'px)';
+  if (card) {{ cap.textContent = card.text; cap.style.direction = card.rtl ? 'rtl' : 'ltr'; }}
+  document.getElementById('accentline').style.transform = 'scaleX(' + (card ? acc.toFixed(4) : '0') + ')';
   document.getElementById('bar').style.width = (Math.min(1, t / Math.max(0.01, total || 10)) * 100).toFixed(3) + '%';
   return card;
 }};
