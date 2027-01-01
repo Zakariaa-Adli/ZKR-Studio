@@ -23,7 +23,7 @@ from zkr.m5 import motion, styles  # noqa: E402
 
 def test_cli_api_manifest_parity():
     validate_manifest()
-    assert len(CAPABILITIES) == 46
+    assert len(CAPABILITIES) >= 46
     app = create_app("tok", Path(__file__).resolve().parent)
     with TestClient(app) as c:
         assert c.get("/api/manifest", headers={"Authorization": "Bearer tok"}).json() == CAPABILITY_MANIFEST

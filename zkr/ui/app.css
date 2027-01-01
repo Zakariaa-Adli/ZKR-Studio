@@ -195,6 +195,9 @@ p { margin: 0 0 var(--space-3); color: var(--muted); }
 }
 .crop-seg { position: absolute; top: 4px; bottom: 4px; background: var(--surface-elevated); border: 1px solid var(--accent); border-radius: 2px; }
 .crop-seg.manual { border-color: var(--warm); }
+audio { width: 100%; max-width: 360px; height: 34px; accent-color: var(--accent); }
+.denoise-compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); }
+@media (max-width: 900px) { .denoise-compare { grid-template-columns: minmax(0, 1fr); } }
 
 .toast {
   position: fixed; inset-block-end: var(--space-4); inset-inline-end: var(--space-4);

@@ -12,7 +12,8 @@ ZKR Studio is an original desktop studio for turning talking-head footage into c
 | M3 — Desktop application | Implemented on `m3/desktop-ui` (PR #4, open); local FastAPI + Chrome app window, RTL caption editor |
 | M4 - Cross-agent bridge | Implemented on `m4/cross-agent-bridge` (PR #5); 34-capability manifest, MCP stdio, 4 agent configs |
 | M5 - Creative video intelligence | Implemented on `m5/creative-video-intelligence`; 5 original OFL style presets, YuNet face-aware 9:16 reframing, deterministic motion; 52/52 tests passing |
-| Merge state | PRs are not merged automatically; merge M4 (PR #5) before M5 |
+| M6 - Audio intelligence | Implemented on `m6/audio-intelligence`; optional denoise, offline Arabic/English/French TTS, consent-gated local voice profiles; 67/67 tests passing |
+| Merge state | PRs are not merged automatically; merge M5 (PR #6) before M6 (PR #7) |
 
 The default visual language follows the ZAKARIAA brand tokens (`#070A0F` obsidian canvas, `#101622` surfaces, `#38BDF8` sky accent, `#2DD4BF` verified teal, `#F59E0B` warning amber). No logo or restricted asset is invented or bundled.
 
@@ -42,7 +43,7 @@ flowchart TB
     end
 
     subgraph Contract["M4 unified capability contract (v1.0.0)"]
-        MANIFEST["34 capabilities<br/>JSON Schema · permissions"]
+        MANIFEST["57 capabilities<br/>JSON Schema · permissions"]
         LOCK["Cross-process lock<br/>+ job ownership"]
     end
 
@@ -97,8 +98,9 @@ Architecture decisions: `docs/decisions/ADR-001…008.md`; UI design direction: 
 | **Implemented in M2/M3** (PR #3/#4 open) | Versioned project contracts, media import/probe, silence cut, offline ASR, Arabic/Darija-aware captions with manual editing and undo/redo, styles and safe zones, preview/final Chrome compositor, SRT/TXT export, final MP4 QA, dark desktop UI, `zkr` CLI. |
 | **Implemented in M4** (PR #5 open) | Versioned 34-capability manifest, unified service layer for CLI/API/MCP, official MCP stdio server (read-only by default), cross-process project locking and job ownership, generated configs for OpenCode, Claude Code, Codex and Gemini CLI (protocol-level tested; real host clients untested). |
 | **Implemented in M5** | Five original OFL style presets + custom presets, optional YuNet (232 KB, MIT) face-aware 9:16 reframing with smoothing/fallbacks/manual overrides, deterministic reduced-motion-safe motion, focused Style/Reframe/Motion UI workspaces, 46-capability CLI/API/MCP parity. |
-| **Proposed later (M6–M7)** | Optional DeepFilterNet denoise, licence-reviewed local TTS / voice cloning (Fish Audio optional only), CapCut/OTIO export, installer. |
-| **Experimental / unresolved** | Darija ASR accuracy (no labelled transcript set yet), `whisper.cpp` word timestamps, background matting / "words behind speaker", semantic shot search, local TTS and voice cloning (Fish Audio optional only, licence review required), local LLM helper. |
+| **Implemented in M6** | Optional denoise (FFmpeg `afftdn` deterministic default; opt-in 25.7 MB DeepFilterNet3 binary), offline local TTS (Apache-2.0 Tiny-Voca Arabic MSA + Kokoro English/French via sherpa-onnx, custom pronunciation dictionary), consent-gated local voice profiles with no bundled cloning model, focused Denoise/TTS/Profiles UI workspaces, 57-capability CLI/API/MCP parity. |
+| **Proposed later (M7)** | CapCut/OTIO export, installer, optional owner-supplied authorised voice-cloning adapter. |
+| **Experimental / unresolved** | Darija ASR accuracy (no labelled transcript set yet), `whisper.cpp` word timestamps, background matting / "words behind speaker", semantic shot search, native Darija TTS (no verified-licence voice found), voice-cloning synthesis (no permissive CPU-feasible model bundled, Fish Audio optional only), local LLM helper. |
 | **Optional paid (never mandatory)** | fal.ai generated scenes, Adobe Enhance Speech, cloud agents, Fish Audio API. Disabled by default; any metered call requires explicit consent and a visible cost estimate. |
 
 ---
@@ -220,10 +222,10 @@ To reproduce the environment on a clean machine, install `uv` and Node 24, then 
 ## Testing
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q m1\tests m2\tests m3\tests m4\tests m5\tests
+.\.venv\Scripts\python.exe -m pytest -q m1\tests m2\tests m3\tests m4\tests m5\tests m6\tests
 ```
 
-**Current result on `m5/creative-video-intelligence`: 52/52 passed** (M1 13, M2 13, M3 4, M4 11, M5 11). Covers runtime compatibility, fixture hashes, audio loudness/encode, perceptual frame determinism, offline ASR, 60 s acceptance contracts, FastAPI auth/security/jobs, real Chrome UI interaction (RTL, live sync, undo/redo, exact frame), capability manifest consistency, MCP stdio protocol via the official SDK, cross-process locking, job ownership, adapter configurations, original style presets, deterministic motion, real-portrait YuNet detection and fallbacks, and M5 UI workspaces.
+**Current result on `m6/audio-intelligence`: 67/67 passed** (M1 13, M2 13, M3 4, M4 11, M5 11, M6 15). Covers runtime compatibility, fixture hashes, audio loudness/encode, perceptual frame determinism, offline ASR, 60 s acceptance contracts, FastAPI auth/security/jobs, real Chrome UI interaction (RTL, live sync, undo/redo, exact frame), capability manifest consistency, MCP stdio protocol via the official SDK, cross-process locking, job ownership, adapter configurations, original style presets, deterministic motion, real-portrait YuNet detection and fallbacks, M5 UI workspaces, optional denoise presets, offline Arabic/English/French TTS, consent-gated voice profiles and M6 UI workspaces.
 
 **Windows Smart App Control note:** if your machine blocks the unsigned `.venv\Scripts\python.exe` (Smart App Control enforcement), do not disable system security; run the pinned managed CPython 3.12 interpreter with the project's site-packages on `PYTHONPATH` (exact commands in `m5/M5_REPORT.md` §5).
 
@@ -246,9 +248,9 @@ ZKR-Studio/
 │   ├── scripts/                    # Reproducible probe, benchmark and chain scripts
 │   └── tests/test_m1.py            # Automated M1 verification suite
 ├── zkr/                            # Core library, CLI, FastAPI, MCP stdio, launcher, UI
-├── docs/decisions/ADR-001..008.md  # Architecture decisions M1-M4
+├── docs/decisions/ADR-001..010.md  # Architecture decisions M1-M6
 ├── DESIGN.md                       # M3 UI design direction (source of truth)
-├── m2/ m3/ m4/                     # Milestone reports, benchmarks, adapters, tests
+├── m2/ m3/ m4/ m5/ m6/             # Milestone reports, benchmarks, adapters, tests
 ├── pyproject.toml / uv.lock        # Pinned isolated Python 3.12 environment
 └── .gitignore                      # Excludes .venv, models, caches, generated media
 ```
@@ -265,7 +267,7 @@ ZKR-Studio/
 | M3 | Dark Windows desktop UI, RTL caption editor, live preview, local FastAPI | Implemented (`m3/desktop-ui`, PR #4 open) |
 | M4 | Unified 34-capability manifest, CLI/API/MCP service layer, MCP stdio, 4 agent configs, cross-process locking | Implemented (`m4/cross-agent-bridge`, PR #5 open) |
 | M5 | Original style kit, face-aware reframe, lightweight motion | Implemented (`m5/creative-video-intelligence`); 52/52 tests |
-| M6 | Optional denoise, local TTS / voice cloning (opt-in only) | Planned |
+| M6 | Optional denoise, local TTS / voice cloning (opt-in only) | Implemented (`m6/audio-intelligence`); 67/67 tests |
 | M7 | CapCut/OTIO export, packaging and release hardening | Planned |
 
 ---
@@ -283,6 +285,8 @@ ZKR-Studio/
 - **Single active heavy job per project** across processes by design (16 GB RAM protection).
 - **Sampled face detection** (0.5 s default) can miss very fast subject motion; low-light/profile faces fall back to centre crop with a warning.
 - **Windows Smart App Control** may block the unsigned virtualenv `python.exe` on some systems; see `m5/M5_REPORT.md` §5 for the verified non-invasive workaround.
+- **No native Darija TTS.** The Arabic MSA voice is used best-effort for `ary` with a custom pronunciation dictionary; generated speech is always labelled AI-generated.
+- **Voice cloning is consent-gated metadata only.** No cloning synthesis model is bundled; profiles never upload or clone imported media automatically, and third-party/public-figure impersonation is rejected.
 
 ---
 
@@ -300,9 +304,24 @@ Detection: **6/7 samples**, mean confidence **0.9223**, 0 warnings, identical cr
 
 ---
 
+## M6 audio intelligence benchmark (target hardware)
+
+5 s deterministic noisy speech (`m6/results/benchmark.json`, ~96% unrelated CPU contention):
+
+| Stage | Wall time | Peak RSS |
+| --- | --- | --- |
+| FFmpeg denoise light / balanced / strong | 1.52–1.59 s (RTF 0.10) | ≤ 68 MB |
+| DeepFilterNet3 balanced (opt-in 25.7 MB) | 2.97 s (RTF 0.38) | 85.8 MB |
+| TTS Arabic (Tiny-Voca + CATT) | 2.31 s | 202.6 MB |
+| TTS English / French (Kokoro int8) | 11.85 / 9.85 s (first load) | 522.6 MB |
+
+Denoise output matches input loudness within 0.8 LUFS with no clipping and identical SHA256 on repeat; total model + binary disk 304.4 MB. Visual evidence: `m6/results/screenshots/08–10-*.png`; architecture and limitations: `docs/decisions/ADR-010-m6-audio-intelligence.md`, `m6/M6_REPORT.md`.
+
+---
+
 ## Cross-agent setup (M4)
 
-One versioned capability manifest (`zkr/capabilities.py`, v1.0.0, 34 capabilities) is shared by the CLI, local API and MCP stdio server. Read-only tools (10) are enabled by default; mutating tools (24) require explicit `ZKR_MCP_PERMISSIONS=write`. Destructive operations are never exposed over MCP. Cross-process file locks and job ownership prevent conflicting writes.
+One versioned capability manifest (`zkr/capabilities.py`, v1.0.0, **57 capabilities** after M6; 34 at M4) is shared by the CLI, local API and MCP stdio server. Read-only tools (19) are enabled by default; mutating tools (38) require explicit `ZKR_MCP_PERMISSIONS=write`. Destructive operations are never exposed over MCP. Cross-process file locks and job ownership prevent conflicting writes.
 
 Replace `<ZKR_VENV_PYTHON>` with `.venv\Scripts\python.exe` from this repository, or generate a config with `.\.venv\Scripts\python.exe -m zkr adapters generate <agent> --permissions read --output <path>`.
 

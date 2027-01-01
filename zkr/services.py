@@ -175,6 +175,24 @@ HANDLERS: dict[str, Callable[[dict, Path | None, str], dict]] = {
     "reframe_plan": lambda a, p, w: _reframe_plan(a, p),
     "reframe_override": lambda a, p, w: _reframe_override(a, p),
     "motion_set": lambda a, p, w: _motion_set(a, p),
+
+    # --- M6 audio intelligence ---
+    "denoise_presets": lambda a, p, w: _denoise_presets(),
+    "tts_voices": lambda a, p, w: {"providers": __import__("zkr.m6.tts", fromlist=["tts_status"]).tts_status(),
+                                   "darija_note": "No native Darija voice; Arabic MSA used best-effort with pronunciation dictionary."},
+    "denoise_report_get": lambda a, p, w: {"report": read_json(p / "audio" / "denoise_report.json")}
+    if (p / "audio" / "denoise_report.json").is_file() else {"report": {}},
+    "tts_segments_get": lambda a, p, w: {"segments": _tts_segments(p)},
+    "voice_profiles_list": lambda a, p, w: {"profiles": __import__("zkr.m6.voice_profiles", fromlist=["list_profiles"]).list_profiles(w),
+                                            "cloning_synthesis_bundled": False},
+    "denoise_apply": lambda a, p, w: _denoise_apply(a, p),
+    "tts_generate": lambda a, p, w: _tts_generate(a, p),
+    "tts_insert": lambda a, p, w: {"segments": __import__("zkr.m6.tts", fromlist=["insert_segment"]).insert_segment(
+        p, a["segment_id"], float(a["start_s"]))["segments"]},
+    "voice_profile_create": lambda a, p, w: _voice_profile_create(a, w),
+    "voice_profile_rename": lambda a, p, w: _voice_profile_rename(a, w),
+    "voice_profile_delete": lambda a, p, w: {"deleted": __import__("zkr.m6.voice_profiles", fromlist=["delete_profile"]).delete_profile(
+        a["profile_id"], w)},
 }
 
 
@@ -259,6 +277,53 @@ def _motion_set(a: dict, pdir: Path) -> dict:
     from .m5 import motion
     return {"motion": motion.set_motion(pdir, a["preset"], bool(a.get("reduced_motion", False)),
                                         a.get("entrance_ms"), a.get("exit_ms"))}
+
+
+def _denoise_presets() -> dict:
+    from .m6 import denoise
+    return {"presets": denoise.PRESETS, "deepfilter_available": denoise.DF_BIN.is_file()}
+
+
+def _tts_segments(pdir: Path) -> list[dict]:
+    mf = pdir / "audio" / "tts_manifest.json"
+    placed = {s["id"]: s.get("start_s") for s in (read_json(mf)["segments"] if mf.is_file() else [])}
+    segs = []
+    for f in sorted((pdir / "audio" / "tts").glob("*.json")):
+        try:
+            d = read_json(f)
+            d["start_s"] = placed.get(d.get("id"))
+            segs.append(d)
+        except Exception:  # noqa: BLE001
+            continue
+    segs.sort(key=lambda s: s.get("created_at", 0))
+    return segs
+
+
+def _denoise_apply(a: dict, pdir: Path) -> dict:
+    from .m6 import denoise
+    return {"report": denoise.denoise(pdir, preset=a.get("preset", "balanced"),
+                                      engine=a.get("engine", "ffmpeg"),
+                                      makeup=bool(a.get("makeup", True)))}
+
+
+def _tts_generate(a: dict, pdir: Path) -> dict:
+    from .m6 import tts
+    return {"segment": tts.synthesize(pdir, a["text"], a.get("language", "ar"),
+                                      a.get("voice"), float(a.get("speed", 1.0)),
+                                      a.get("provider"), a.get("segment_id"))}
+
+
+def _voice_profile_create(a: dict, workspace) -> dict:
+    from .m6 import voice_profiles
+    return {"profile": voice_profiles.create_profile(
+        a["name"], a["consent_confirmed"], a["consent_statement"], a["purpose"],
+        a.get("provider", "local-owner-supplied"), a.get("model", "not-bundled"),
+        a.get("licence", "owner-responsibility"), workspace)}
+
+
+def _voice_profile_rename(a: dict, workspace) -> dict:
+    from .m6 import voice_profiles
+    return {"profile": voice_profiles.rename_profile(a["profile_id"], a["name"], workspace)}
 
 
 def _patch_project(a: dict, pdir: Path) -> dict:

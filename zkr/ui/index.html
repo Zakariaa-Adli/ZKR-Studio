@@ -31,6 +31,9 @@
       <button type="button" class="nav-item" data-view="style"><span class="icon" data-icon="style"></span><span class="label">النمط · Style</span></button>
       <button type="button" class="nav-item" data-view="reframe"><span class="icon" data-icon="reframe"></span><span class="label">التأطير الذكي · Reframe</span></button>
       <button type="button" class="nav-item" data-view="motion"><span class="icon" data-icon="motion"></span><span class="label">الحركة · Motion</span></button>
+      <button type="button" class="nav-item" data-view="audio"><span class="icon" data-icon="wave"></span><span class="label">تنظيف الصوت · Denoise</span></button>
+      <button type="button" class="nav-item" data-view="tts"><span class="icon" data-icon="mic"></span><span class="label">تحويل النص · TTS</span></button>
+      <button type="button" class="nav-item" data-view="profiles"><span class="icon" data-icon="profile"></span><span class="label">ملفات الصوت · Profiles</span></button>
       <button type="button" class="nav-item" data-view="pipeline"><span class="icon" data-icon="steps"></span><span class="label">المعالجة · Pipeline</span></button>
       <button type="button" class="nav-item" data-view="export"><span class="icon" data-icon="export"></span><span class="label">التصدير · Export</span></button>
       <button type="button" class="nav-item" data-view="settings"><span class="icon" data-icon="settings"></span><span class="label">الإعدادات · Settings</span></button>
@@ -166,6 +169,50 @@
             <button type="button" class="btn" data-job="preview">معاينة الإطارات</button>
           </div>
           <p class="muted">حركة حتمية تُحسب من الزمن لا من ساعة الجهاز؛ المعاينة والتصدير يستخدمان المحرّك نفسه.</p>
+        </section>
+
+        <section class="view" id="view-audio" aria-labelledby="h-audio">
+          <h1 id="h-audio">تنظيف الصوت · Denoise</h1>
+          <p>المعالجة اختيارية تماماً؛ لا تُطبّق تلقائياً ولا يُعدّل الأصل أبداً.</p>
+          <div class="row">
+            <div class="field"><label for="dnPreset">القوة</label><select id="dnPreset"></select></div>
+            <div class="field"><label for="dnEngine">المحرّك</label><select id="dnEngine"><option value="ffmpeg">FFmpeg (حتمي)</option><option value="deepfilter">DeepFilterNet</option></select></div>
+          </div>
+          <div class="field"><label><input id="dnMakeup" type="checkbox" checked> تعويض مستوى الصوت · Loudness makeup</label></div>
+          <div class="row"><button type="button" class="btn primary" data-job="denoise">تنظيف نسخة من الصوت</button></div>
+          <div class="sep"></div>
+          <div id="denoiseReport"></div>
+        </section>
+
+        <section class="view" id="view-tts" aria-labelledby="h-tts">
+          <h1 id="h-tts">تحويل النص إلى صوت · Local TTS</h1>
+          <div class="field"><label for="ttsText" dir="auto">النص · Text</label><textarea id="ttsText" dir="auto" rows="4">مرحباً بكم في استوديو ZKR</textarea></div>
+          <div class="row">
+            <div class="field"><label for="ttsLang">اللغة</label><select id="ttsLang"><option value="ar">العربية (MSA)</option><option value="fr">الفرنسية</option><option value="en">الإنجليزية</option><option value="ary">الدارجة (أفضل محاولة)</option></select></div>
+            <div class="field"><label for="ttsVoice">الصوت</label><select id="ttsVoice"></select></div>
+            <div class="field"><label for="ttsSpeed">السرعة <span id="ttsSpeedVal">1.0</span></label><input id="ttsSpeed" type="range" min="0.7" max="1.4" step="0.05" value="1.0"></div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn primary" data-job="tts">توليد الصوت محلياً</button>
+            <button type="button" class="btn" data-action="tts-insert">إدراج في الخط الزمني</button>
+          </div>
+          <div class="field"><label for="ttsStart">موضع الإدراج (ثانية)</label><input id="ttsStart" type="number" min="0" step="0.1" value="0"></div>
+          <p class="muted">لا يتوفر صوت دارجة أصلي مرخّص؛ تُستخدم العربية الفصحى كأفضل محاولة مع قاموس نطق قابل للتخصيص. الصوت المولّد يُوسم كـ AI-generated.</p>
+          <div class="sep"></div>
+          <div id="ttsPanel"></div>
+        </section>
+
+        <section class="view" id="view-profiles" aria-labelledby="h-profiles">
+          <h1 id="h-profiles">ملفات الصوت والموافقة · Voice Profiles</h1>
+          <p>استنساخ الصوت اختياري ويُدار محلياً فقط. لا يُضمّن نموذج استنساخ، ولا يُنشأ أي ملف صوتي من فيديو مستورد دون موافقة صريحة.</p>
+          <div class="field"><label for="vpName">اسم الملف</label><input id="vpName" maxlength="100" placeholder="صوتي الشخصي"></div>
+          <div class="field"><label for="vpPurpose">الغرض</label><input id="vpPurpose" maxlength="200" placeholder="تعليق صوتي لمشاريعي"></div>
+          <div class="field"><label for="vpStatement">إقرار الموافقة (صوتي أنا أو أملك إذناً صريحاً)</label><textarea id="vpStatement" rows="3"></textarea></div>
+          <div class="field"><label><input id="vpConsent" type="checkbox"> أؤكد الموافقة الصريحة · Explicit consent confirmed</label></div>
+          <button type="button" class="btn primary" data-action="profile-create">إنشاء ملف موافقة</button>
+          <div class="sep"></div>
+          <h2>الملفات المحلية</h2>
+          <div id="profilesPanel"></div>
         </section>
 
         <section class="view" id="view-pipeline" aria-labelledby="h-pipeline">

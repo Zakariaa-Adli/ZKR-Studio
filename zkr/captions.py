@@ -36,9 +36,14 @@ def chunk_words(words: list[dict], max_words: int = 7, max_chars: int = 48,
         cur.append(w)
     if cur:
         cards.append(cur)
-    return [{"s": round(float(g[0]["start"]), 3),
-             "e": round(float(g[-1]["end"]), 3),
-             "text": " ".join(x["word"].strip() for x in g)} for g in cards]
+    out = []
+    for g in cards:
+        s = round(float(g[0]["start"]), 3)
+        e = round(float(g[-1]["end"]), 3)
+        if e <= s:  # zero-duration word timestamps from low-confidence ASR
+            e = round(s + 0.08, 3)
+        out.append({"s": s, "e": e, "text": " ".join(x["word"].strip() for x in g)})
+    return out
 
 
 def chunk_segments(segments: list[dict], max_words: int = 7, max_chars: int = 48) -> list[dict]:

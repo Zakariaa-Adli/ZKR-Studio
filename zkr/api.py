@@ -36,6 +36,7 @@ JOB_ALIASES = {
     "audio-master": "audio_master", "preview": "preview_render",
     "render-final": "render_final", "export": "export_subtitles",
     "qa": "qa_run", "pipe": "pipeline_run", "reframe-plan": "reframe_plan",
+    "denoise": "denoise_apply", "tts": "tts_generate",
 }
 OPERATIONS = {k for k, c in CAPABILITIES.items() if c["resource"] == "job"} | set(JOB_ALIASES)
 
@@ -85,6 +86,8 @@ class JobManager:
         self._jobs: dict[str, dict] = {}
 
     def submit(self, operation: str, project_id: str, fn: Callable[[Callable], dict]) -> dict:
+        if self._executor is None or getattr(self._executor, "_shutdown", False):
+            self._executor = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="zkr-job")
         jid = uuid.uuid4().hex[:10]
         with self._lock:
             self._jobs[jid] = {"id": jid, "operation": operation, "project_id": project_id,
@@ -119,7 +122,9 @@ class JobManager:
                     if j["project_id"] == project_id][:limit]
 
     def shutdown(self) -> None:
-        self._executor.shutdown(wait=False, cancel_futures=True)
+        if self._executor is not None:
+            self._executor.shutdown(wait=False, cancel_futures=True)
+            self._executor = None
 
 
 import concurrent.futures  # noqa: E402  (used by JobManager above)
@@ -142,7 +147,7 @@ def create_app(session_token: str | None = None, workspace: str | Path | None = 
         if request.url.path.startswith("/api/"):
             auth = request.headers.get("authorization", "")
             if (not auth and request.method == "GET"
-                    and any(x in request.url.path for x in ("/media/proxy.mp4", "/preview/contact.jpg", "/exports/"))):
+                    and any(x in request.url.path for x in ("/media/proxy.mp4", "/preview/contact.jpg", "/exports/", "/audio/"))):
                 q = request.query_params.get("session", "")
                 auth = "Bearer " + q if q else ""
             expected = "Bearer " + app.state.token
@@ -365,6 +370,65 @@ def create_app(session_token: str | None = None, workspace: str | Path | None = 
     @app.patch("/api/projects/{project_id}/motion")
     def motion_set(project_id: str, body: dict):
         return cap("motion_set", {"project_id": project_id, **body})
+
+    # --- M6 audio intelligence (all delegate to the unified service layer) ---
+    @app.get("/api/audio/denoise-presets")
+    def denoise_presets():
+        return cap("denoise_presets")
+
+    @app.get("/api/audio/tts-voices")
+    def tts_voices():
+        return cap("tts_voices")
+
+    @app.get("/api/projects/{project_id}/denoise-report")
+    def denoise_report(project_id: str):
+        return cap("denoise_report_get", {"project_id": project_id})
+
+    @app.get("/api/projects/{project_id}/tts/segments")
+    def tts_segments(project_id: str):
+        return cap("tts_segments_get", {"project_id": project_id})
+
+    @app.post("/api/projects/{project_id}/tts/insert")
+    def tts_insert(project_id: str, body: dict):
+        return cap("tts_insert", {"project_id": project_id, **body})
+
+    @app.get("/api/projects/{project_id}/audio/{filename}")
+    def project_audio(project_id: str, filename: str):
+        pdir = pdir_of(project_id)
+        if not re.match(r"^[a-zA-Z0-9_\-]+\.wav$", filename):
+            raise HTTPException(400, "Invalid audio filename")
+        p = (pdir / "audio" / filename).resolve()
+        if p.parent != (pdir / "audio").resolve():
+            raise HTTPException(400, "Audio path outside project")
+        if not p.is_file():
+            raise HTTPException(404, "Audio not generated yet")
+        return FileResponse(p, media_type="audio/wav")
+
+    @app.get("/api/projects/{project_id}/audio/tts/{filename}")
+    def project_tts_audio(project_id: str, filename: str):
+        pdir = pdir_of(project_id)
+        if not re.match(r"^[a-zA-Z0-9_\-]+\.wav$", filename):
+            raise HTTPException(400, "Invalid audio filename")
+        p = (pdir / "audio" / "tts" / filename).resolve()
+        if p.parent != (pdir / "audio" / "tts").resolve() or not p.is_file():
+            raise HTTPException(404, "TTS segment not found")
+        return FileResponse(p, media_type="audio/wav")
+
+    @app.get("/api/voice-profiles")
+    def voice_profiles_list():
+        return cap("voice_profiles_list")
+
+    @app.post("/api/voice-profiles", status_code=201)
+    def voice_profile_create(body: dict):
+        return cap("voice_profile_create", body)
+
+    @app.patch("/api/voice-profiles/{profile_id}")
+    def voice_profile_rename(profile_id: str, body: dict):
+        return cap("voice_profile_rename", {"profile_id": profile_id, **body})
+
+    @app.delete("/api/voice-profiles/{profile_id}")
+    def voice_profile_delete(profile_id: str):
+        return cap("voice_profile_delete", {"profile_id": profile_id})
 
     @app.get("/api/projects/{project_id}/media/proxy.mp4")
     def proxy_video(project_id: str):
