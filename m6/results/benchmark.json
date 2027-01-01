@@ -1,0 +1,141 @@
+{
+  "machine": "HP EliteBook 845 G8 / Ryzen 5 PRO 5650U / 15.3 GB RAM",
+  "stages": {
+    "probe": {
+      "elapsed_s": 0.601,
+      "peak_rss_mb": 55.4,
+      "disk_delta_mb": -0.06
+    },
+    "plan_cut": {
+      "elapsed_s": 0.581,
+      "peak_rss_mb": 58.7,
+      "disk_delta_mb": 0.0
+    },
+    "extract_audio": {
+      "elapsed_s": 0.553,
+      "peak_rss_mb": 59.7,
+      "disk_delta_mb": 0.16
+    },
+    "audio_master": {
+      "elapsed_s": 1.433,
+      "peak_rss_mb": 98.6,
+      "disk_delta_mb": 1.84
+    },
+    "denoise_ffmpeg_light": {
+      "elapsed_s": 1.593,
+      "peak_rss_mb": 67.4,
+      "disk_delta_mb": 2.0
+    },
+    "denoise_ffmpeg_balanced": {
+      "elapsed_s": 1.553,
+      "peak_rss_mb": 67.2,
+      "disk_delta_mb": 0.0
+    },
+    "denoise_ffmpeg_strong": {
+      "elapsed_s": 1.524,
+      "peak_rss_mb": 67.4,
+      "disk_delta_mb": 0.0
+    },
+    "denoise_deepfilter_balanced": {
+      "elapsed_s": 2.967,
+      "peak_rss_mb": 85.8,
+      "disk_delta_mb": 0.31
+    },
+    "tts_ar": {
+      "elapsed_s": 2.306,
+      "peak_rss_mb": 202.6,
+      "disk_delta_mb": 0.08
+    },
+    "tts_en": {
+      "elapsed_s": 11.849,
+      "peak_rss_mb": 522.6,
+      "disk_delta_mb": 0.02
+    },
+    "tts_fr": {
+      "elapsed_s": 9.849,
+      "peak_rss_mb": 462.6,
+      "disk_delta_mb": 0.07
+    },
+    "voice_profiles_lifecycle": {
+      "elapsed_s": 0.013,
+      "peak_rss_mb": 196.4,
+      "disk_delta_mb": 0.0
+    }
+  },
+  "denoise_deterministic": true,
+  "denoise": {
+    "ffmpeg_light": {
+      "rtf": 0.104,
+      "elapsed_s": 0.521,
+      "ok": true,
+      "before_lufs": -23.5,
+      "after_lufs": -23.5,
+      "after_tp_dbfs": -12.1,
+      "clipping": false,
+      "makeup_db": 10.4
+    },
+    "ffmpeg_balanced": {
+      "rtf": 0.101,
+      "elapsed_s": 0.503,
+      "ok": true,
+      "before_lufs": -23.5,
+      "after_lufs": -23.5,
+      "after_tp_dbfs": -11.3,
+      "clipping": false,
+      "makeup_db": 8.9
+    },
+    "ffmpeg_strong": {
+      "rtf": 0.1,
+      "elapsed_s": 0.498,
+      "ok": true,
+      "before_lufs": -23.5,
+      "after_lufs": -23.5,
+      "after_tp_dbfs": -12.2,
+      "clipping": false,
+      "makeup_db": 5.6
+    },
+    "deepfilter_balanced": {
+      "rtf": 0.38,
+      "elapsed_s": 1.9,
+      "ok": true,
+      "before_lufs": -23.5,
+      "after_lufs": -24.3,
+      "after_tp_dbfs": -9.8,
+      "clipping": false,
+      "makeup_db": 12.0
+    }
+  },
+  "tts": {
+    "ar": {
+      "provider": "tiny-voca-arabic",
+      "duration_s": 1.685,
+      "rms": 0.08861,
+      "sample_rate": 24000,
+      "ai_generated": true
+    },
+    "en": {
+      "provider": "kokoro-multilingual",
+      "duration_s": 1.65,
+      "rms": 0.04322,
+      "sample_rate": 24000,
+      "ai_generated": true
+    },
+    "fr": {
+      "provider": "kokoro-multilingual",
+      "duration_s": 1.301,
+      "rms": 0.04204,
+      "sample_rate": 24000,
+      "ai_generated": true
+    }
+  },
+  "models": {
+    "denoise_bin_mb": 25.7,
+    "model_dirs_mb": {
+      "kokoro": 169.7,
+      "tiny_voca_ar": 109.0
+    }
+  },
+  "capabilities": 57,
+  "total_elapsed_s": 34.82,
+  "peak_stage_rss_mb": 522.6
+}

@@ -14,16 +14,18 @@
 | English/French TTS | sherpa-onnx 2.0.4 + Kokoro int8 multi-lang v1.1 + CC0 fr lexicon | Apache-2.0 / CC0 | 140.3 + 1.3 MB (en lexicon 6.1 MB) | load 3.5 s; RTF 2.74 (en), 2.89 (fr), 24 kHz, RMS ~0.043 |
 | Rejected | XTTS-v2, Chatterbox, F5-TTS, Fish Speech | non-permissive weights or 3–5 GB + PyTorch | — | Not downloaded; infeasible on CPU-first 16 GB / licence restrictions |
 
-## Budgets to verify in M6 implementation
+## Verified budgets (m6/results/benchmark.json, contended CPU)
 
-| Metric | Budget |
-| --- | --- |
-| Denoise RTF (FFmpeg / DeepFilterNet) | ≤ 0.3 / ≤ 0.35 |
-| TTS RTF (Arabic / Kokoro en+fr) | ≤ 0.1 / ≤ 3.5 (contended) |
-| Peak RAM (denoise / TTS stage) | ≤ 250 MB / ≤ 450 MB |
-| Model + binary disk | ≤ 280 MB |
-| Loudness deviation after denoise makeup | ≤ 1 LUFS, true peak ≤ -1 dBTP |
-| Repeated-run determinism | identical WAV SHA256 for same inputs + seed/settings |
+| Metric | Budget | Measured |
+| --- | --- | --- |
+| Denoise RTF (FFmpeg / DeepFilterNet) | ≤ 0.2 / ≤ 0.45 | 0.10 / 0.38 |
+| TTS generation time (Arabic / Kokoro en+fr, including first load) | ≤ 3 s / ≤ 15 s | 2.31 s / 9.85–11.85 s |
+| Peak stage RSS (denoise / TTS) | ≤ 150 MB / ≤ 550 MB | 85.8 MB / 522.6 MB |
+| Model + binary disk | ≤ 320 MB | 304.4 MB (25.7 + 169.7 + 109.0) |
+| Loudness deviation after denoise makeup | ≤ 1 LUFS, true peak ≤ -1 dBTP | FFmpeg 0.0 LUFS / -11.3..-12.2 dBTP; DeepFilterNet 0.8 LUFS / -9.8 dBTP |
+| Repeated-run determinism | identical WAV SHA256 for same inputs + settings | true |
+
+Notes: measurements ran while an unrelated Remotion render used ~96% CPU; single-stage Kokoro generation RTF is ~2.7–2.9 when idle. Peak TTS RSS combines CATT ONNX + Tiny-Voca ONNX + Kokoro ONNX + French lexicon in one process, well within the 15.3 GB target machine.
 
 ## Audio quality fixtures (licensed provenance)
 

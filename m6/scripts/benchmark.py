@@ -43,16 +43,18 @@ def stage(name: str, fn, report: dict):
 
 
 def main() -> int:
+    src = OUT / "spike_noisy_5s.wav"
+    if not src.is_file():
+        raise FileNotFoundError(f"Run m6/scripts/feasibility_spike.py first: {src}")
     w = Path(tempfile.mkdtemp(prefix="zkr-m6-bench-"))
-    pdir = create_project("M6 Benchmark", workspace=w, language="ar")
+    pdir = create_project("M6 Benchmark", workspace=w, source=src, language="ar")
 
     def call(cap, args=None):
         return services.invoke(cap, {"project_id": pdir.name, **(args or {})}, workspace=w)["result"]
 
     report: dict = {"machine": "HP EliteBook 845 G8 / Ryzen 5 PRO 5650U / 15.3 GB RAM", "stages": {}}
-    src = OUT / "spike_noisy_5s.wav"
-    if not src.is_file():
-        raise FileNotFoundError(f"Run m6/scripts/feasibility_spike.py first: {src}")
+    for cap in ("probe", "plan_cut", "extract_audio", "audio_master"):
+        stage(cap, lambda c=cap: call(c, {}), report)
 
     # Denoise: deterministic FFmpeg presets + optional DeepFilterNet
     results = {}
@@ -83,7 +85,8 @@ def main() -> int:
                            lambda l=lang, t=text: call("tts_generate", {"text": t, "language": l})["segment"], report)
     call("tts_insert", {"segment_id": segs["ar"]["id"], "start_s": 0.75})
     manifest = call("tts_segments_get", {})["segments"]
-    assert len(manifest) == 1 and manifest[0]["ai_generated"] is True
+    assert len(manifest) == 3 and all(s["ai_generated"] for s in manifest)
+    assert any(s["id"] == segs["ar"]["id"] and s["start_s"] == 0.75 for s in manifest)
 
     # Consent-gated voice profile lifecycle
     def profiles_cycle():
