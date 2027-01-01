@@ -1,0 +1,51 @@
+{
+  "input_loudness": {
+    "integrated_lufs": -23.5,
+    "true_peak_dbfs": -11.3,
+    "lra_lu": 0.2
+  },
+  "presets": {
+    "light": {
+      "atten_lim_db": 15,
+      "elapsed_s": 1.385,
+      "rtf": 0.277,
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_s": 5.0,
+      "loudness": {
+        "integrated_lufs": -34.5,
+        "true_peak_dbfs": -18.0,
+        "lra_lu": 0.9
+      },
+      "clipped": false
+    },
+    "balanced": {
+      "atten_lim_db": 35,
+      "elapsed_s": 1.2,
+      "rtf": 0.24,
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_s": 5.0,
+      "loudness": {
+        "integrated_lufs": -36.2,
+        "true_peak_dbfs": -18.8,
+        "lra_lu": 1.5
+      },
+      "clipped": false
+    },
+    "strong": {
+      "atten_lim_db": 100,
+      "elapsed_s": 1.234,
+      "rtf": 0.247,
+      "sample_rate": 16000,
+      "channels": 1,
+      "duration_s": 5.0,
+      "loudness": {
+        "integrated_lufs": -36.3,
+        "true_peak_dbfs": -18.9,
+        "lra_lu": 1.5
+      },
+      "clipped": false
+    }
+  }
+}

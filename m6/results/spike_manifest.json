@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "dest": "m1/models/denoise/deep-filter.exe",
+      "url": "https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-pc-windows-msvc.exe",
+      "licence": "Apache-2.0 OR MIT (DeepFilterNet)",
+      "source": "Rikorose/DeepFilterNet v0.5.6",
+      "size_bytes": 26912256,
+      "sha256": "75e11fa16445f560cb6b021521ddb89e89270d13b83089705d98776f58fd7915"
+    },
+    {
+      "dest": "m1/models/tts/ar_emirati_female.onnx",
+      "url": "https://huggingface.co/vadimbelsky/arabic-emirati-female-piper/resolve/main/arabic-emirati-female-model.onnx",
+      "licence": "MIT (model card)",
+      "source": "vadimbelsky/arabic-emirati-female-piper",
+      "size_bytes": 63516686,
+      "sha256": "1578a9b27d01a0626227225b148179628b770607dd61bdbbc41865bd399106b1"
+    },
+    {
+      "dest": "m1/models/tts/ar_emirati_female.onnx.json",
+      "url": "https://huggingface.co/vadimbelsky/arabic-emirati-female-piper/resolve/main/arabic-emirati-female-model.onnx.json",
+      "licence": "MIT (model card)",
+      "source": "vadimbelsky/arabic-emirati-female-piper",
+      "size_bytes": 7076,
+      "sha256": "fe31710d91b1d3f7022cc2396d34ad8e2d22cd424cd861409f8c916b86f35049"
+    }
+  ]
+}
