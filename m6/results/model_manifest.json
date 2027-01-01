@@ -1,0 +1,60 @@
+{
+  "files": [
+    {
+      "file": "m1/models/denoise/deep-filter.exe",
+      "size_bytes": 26912256,
+      "sha256": "75e11fa16445f560cb6b021521ddb89e89270d13b83089705d98776f58fd7915",
+      "url": "https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-pc-windows-msvc.exe",
+      "licence": "Apache-2.0 OR MIT",
+      "source": "Rikorose/DeepFilterNet v0.5.6"
+    },
+    {
+      "file": "m1/models/tts/kokoro/model.int8.onnx",
+      "size_bytes": 114261456,
+      "sha256": "6fecfd4acbca77f759df4236dfd67b029942147cc04c033999e794d950cad467",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2",
+      "licence": "Apache-2.0",
+      "source": "k2-fsa/sherpa-onnx kokoro-int8-multi-lang-v1_1 (extract model/voices/tokens/lexicon)"
+    },
+    {
+      "file": "m1/models/tts/kokoro/lexicon-fr.txt",
+      "size_bytes": 3899562,
+      "sha256": "3c5915983b29cb1cace733973b8be46362d1732802e9e80a011640dff04d0874",
+      "url": "https://huggingface.co/smile-forge/kokoro-lexicons-fr-de/resolve/main/fr.tsv.gz",
+      "licence": "CC0-1.0",
+      "source": "smile-forge/kokoro-lexicons-fr-de (convert TSV to word || phonemes)"
+    },
+    {
+      "file": "m1/models/tts/tiny_voca_ar/model.onnx",
+      "size_bytes": 21358121,
+      "sha256": "e9bee7ebe5ef07b7488e58fd201da6ba9c810c1f36262920066a0d128ea564fb",
+      "url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/onnx/model.onnx",
+      "licence": "Apache-2.0",
+      "source": "Messam174/tiny-voca-arabic-TTS-saudi"
+    },
+    {
+      "file": "m1/models/tts/tiny_voca_ar/model.json",
+      "size_bytes": 883,
+      "sha256": "ab6fbdec4ea90f1cada463765f51282ad2429d48b09ad61ddee8747097095628",
+      "url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/onnx/model.json",
+      "licence": "Apache-2.0",
+      "source": "Messam174/tiny-voca-arabic-TTS-saudi"
+    },
+    {
+      "file": "m1/models/tts/tiny_voca_ar/code/catt_tashkeel/onnx_models/ed_model/encoder.onnx",
+      "size_bytes": 40049261,
+      "sha256": "988a91ec817bc50a7857a9851a5edd80d6a4c2f594b7ba6fea615b4ebe336590",
+      "url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/code/catt_tashkeel/onnx_models/ed_model/encoder.onnx",
+      "licence": "Apache-2.0",
+      "source": "Messam174/tiny-voca-arabic-TTS-saudi (CATT)"
+    },
+    {
+      "file": "m1/models/tts/tiny_voca_ar/code/catt_tashkeel/onnx_models/ed_model/decoder.onnx",
+      "size_bytes": 52699358,
+      "sha256": "9ab419f6e48b25f81e08e64479fc1caa6921a88dbba9932a901fc64ce8cf1240",
+      "url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi/resolve/main/code/catt_tashkeel/onnx_models/ed_model/decoder.onnx",
+      "licence": "Apache-2.0",
+      "source": "Messam174/tiny-voca-arabic-TTS-saudi (CATT)"
+    }
+  ]
+}
