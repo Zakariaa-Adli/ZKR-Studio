@@ -1,49 +1,362 @@
 {
   "policy": {
-    "allowlist": ["MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "ISC", "Unlicense", "MPL-2.0 (file-level)", "OFL-1.1 (fonts)", "CC-BY-4.0 (test fixtures)", "CC-BY-SA-4.0 (test fixtures)"],
+    "allowlist": [
+      "MIT",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "Apache-2.0",
+      "ISC",
+      "Unlicense",
+      "MPL-2.0 (file-level)",
+      "OFL-1.1 (fonts)",
+      "CC-BY-4.0 (test fixtures)",
+      "CC-BY-SA-4.0 (test fixtures)"
+    ],
     "no_gpl_aglpl_linked_in_core": true,
-    "external_gpl_tools": ["FFmpeg 9.1-full_build (Gyan, GPL-enabled; invoked as external process, not redistributed)"],
+    "external_gpl_tools": [
+      "FFmpeg 9.1-full_build (Gyan, GPL-enabled; invoked as external process, not redistributed)"
+    ],
     "no_paid_api_or_key_required": true,
     "no_asset_reuse_from_restricted_reference": true,
     "verified_date": "2026-12-29",
     "source_of_truth": "ZKR_STUDIO_RESEARCH.md §7.3 and upstream licence files"
   },
   "entries": [
-    {"name": "Python", "version": "3.12.14", "licence": "PSF-2.0", "source_url": "https://www.python.org/", "usage": "isolated managed runtime", "verified_date": "2026-12-29"},
-    {"name": "uv", "version": "0.12.17", "licence": "Apache-2.0 OR MIT", "source_url": "https://github.com/astral-sh/uv", "usage": "isolated env/package manager", "verified_date": "2026-12-29"},
-    {"name": "FFmpeg / FFprobe", "version": "9.1-full_build (Gyan)", "licence": "GPL-2.0-or-later (build flags --enable-gpl --enable-version3)", "source_url": "https://www.gyan.dev/ffmpeg/builds/", "usage": "external process", "verified_date": "2026-12-29"},
-    {"name": "Chrome", "version": "159.0.8154.113", "licence": "Google Chrome Terms of Service (proprietary, free to use)", "source_url": "https://www.google.com/chrome/", "usage": "external browser / CDP compositor", "verified_date": "2026-12-29"},
-    {"name": "faster-whisper", "version": "1.1.0", "licence": "MIT", "source_url": "https://github.com/SYSTRAN/faster-whisper", "usage": "ASR adapter", "verified_date": "2026-12-29"},
-    {"name": "CTranslate2", "version": "4.9.5", "licence": "MIT", "source_url": "https://github.com/OpenNMT/CTranslate2", "usage": "faster-whisper backend", "verified_date": "2026-12-29"},
-    {"name": "PyAV (av)", "version": "16.1.0", "licence": "BSD-3-Clause", "source_url": "https://github.com/PyAV-Org/PyAV", "usage": "faster-whisper audio decoding (pinned for metadata_errors support)", "verified_date": "2026-12-29"},
-    {"name": "requests", "version": "2.32.5", "licence": "Apache-2.0", "source_url": "https://github.com/psf/requests", "usage": "faster-whisper runtime dependency (explicitly pinned)", "verified_date": "2026-12-29"},
-    {"name": "onnxruntime", "version": "1.32.0", "licence": "MIT", "source_url": "https://github.com/microsoft/onnxruntime", "usage": "transitive dependency", "verified_date": "2026-12-29"},
-    {"name": "numpy", "version": "2.6.0", "licence": "BSD-3-Clause", "source_url": "https://github.com/numpy/numpy", "usage": "transitive dependency", "verified_date": "2026-12-29"},
-    {"name": "pyarrow", "version": "21.0.0", "licence": "Apache-2.0", "source_url": "https://github.com/apache/arrow", "usage": "fixture parquet reader", "verified_date": "2026-12-29"},
-    {"name": "Pillow", "version": "11.3.0", "licence": "HPND", "source_url": "https://github.com/python-pillow/Pillow", "usage": "safe-zone pixel QA", "verified_date": "2026-12-29"},
-    {"name": "psutil", "version": "7.0.0", "licence": "BSD-3-Clause", "source_url": "https://github.com/giampaolo/psutil", "usage": "RAM/resource benchmark monitor", "verified_date": "2026-12-29"},
-    {"name": "pytest", "version": "8.4.2", "licence": "MIT", "source_url": "https://github.com/pytest-dev/pytest", "usage": "automated tests", "verified_date": "2026-12-29"},
-    {"name": "puppeteer-core", "version": "25.15.0", "licence": "Apache-2.0", "source_url": "https://github.com/puppeteer/puppeteer", "usage": "Chrome CDP capture", "verified_date": "2026-12-29"},
-    {"name": "IBM Plex Sans Arabic", "version": "upstream google/fonts 2026-12-29", "licence": "OFL-1.1", "source_url": "https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic", "usage": "licence-clean caption font (OFL text bundled)", "verified_date": "2026-12-29"},
-    {"name": "Inter", "version": "upstream google/fonts 2026-12-29", "licence": "OFL-1.1", "source_url": "https://github.com/google/fonts/tree/main/ofl/inter", "usage": "licence-clean Latin UI/caption font (OFL text bundled)", "verified_date": "2026-12-29"},
-    {"name": "google/fleurs", "version": "validation split", "licence": "CC-BY-4.0", "source_url": "https://huggingface.co/datasets/google/fleurs", "usage": "test fixtures only (ar_eg, fr_fr, en_us)", "verified_date": "2026-12-29"},
-    {"name": "Moroccan-Darija-ASR-Wikipedia", "version": "ary_wiki_0010.ogg (first 25 s)", "licence": "CC-BY-SA-4.0", "source_url": "https://huggingface.co/datasets/anasmoutaoikil/Moroccan-Darija-ASR-Wikipedia", "usage": "test fixture only (qualitative Darija check)", "verified_date": "2026-12-29"},
-    {"name": "ggml-org/whisper.cpp", "version": "release b5907 (win-x64 CPU)", "licence": "MIT", "source_url": "https://github.com/ggml-org/whisper.cpp", "usage": "ASR engine candidate (binary)", "verified_date": "2026-12-29"},
-    {"name": "ggerganov/whisper.cpp models", "version": "ggml-base-q5_1.bin, ggml-small-q5_1.bin", "licence": "MIT (repo/model card); Whisper weights OpenAI MIT", "source_url": "https://huggingface.co/ggerganov/whisper.cpp", "usage": "ASR model weights", "verified_date": "2026-12-29"},
-    {"name": "Systran/faster-whisper models", "version": "faster-whisper-base, faster-whisper-small", "licence": "MIT (repo/model card); Whisper weights OpenAI MIT", "source_url": "https://huggingface.co/Systran/faster-whisper-base", "usage": "ASR model weights", "verified_date": "2026-12-29"},
-    {"name": "fastapi / uvicorn / pywebview", "version": "0.115.12 / 0.35.0 / 6.1 (lockfile only, not installed in M1)", "licence": "MIT / BSD-3-Clause / BSD-3-Clause", "source_url": "https://github.com/fastapi/fastapi", "usage": "future shell extras", "verified_date": "2026-12-29"},
-    {"name": "mcp (official Python SDK)", "version": "2.4.1", "licence": "MIT", "source_url": "https://github.com/modelcontextprotocol/python-sdk", "usage": "M4 MCP stdio server", "verified_date": "2026-12-30"},
-    {"name": "mcp-types", "version": "2.4.1", "licence": "MIT", "source_url": "https://github.com/modelcontextprotocol/python-sdk", "usage": "M4 MCP protocol types", "verified_date": "2026-12-30"},
-    {"name": "jsonschema", "version": "4.26.0", "licence": "MIT", "source_url": "https://github.com/python-jsonschema/jsonschema", "usage": "capability manifest validation", "verified_date": "2026-12-30"},
-    {"name": "PyJWT", "version": "2.15.1", "licence": "MIT", "source_url": "https://github.com/jpadilla/pyjwt", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
-    {"name": "cryptography", "version": "51.0.1", "licence": "Apache-2.0 OR BSD-3-Clause", "source_url": "https://github.com/pyca/cryptography", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
-    {"name": "pywin32", "version": "312", "licence": "PSF-2.0", "source_url": "https://github.com/mhammond/pywin32", "usage": "mcp SDK Windows transitive", "verified_date": "2026-12-30"},
-    {"name": "opentelemetry-api", "version": "1.46.2", "licence": "Apache-2.0", "source_url": "https://github.com/open-telemetry/opentelemetry-python", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
-    {"name": "attrs / referencing / sse-starlette", "version": "26.1.0 / 0.37.0 / 3.0.3", "licence": "MIT / MIT / BSD-3-Clause", "source_url": "https://github.com/python-attrs/attrs", "usage": "mcp SDK transitive", "verified_date": "2026-12-30"},
-    {"name": "pydantic / starlette / python-multipart", "version": "2.14.4 / 0.46.2 / 0.0.20", "licence": "MIT / BSD-3-Clause / Apache-2.0", "source_url": "https://github.com/pydantic/pydantic", "usage": "M3/M4 API", "verified_date": "2026-12-30"},
-    {"name": "opencv-python-headless", "version": "5.1.0.95", "licence": "Apache-2.0", "source_url": "https://github.com/opencv/opencv", "usage": "M5 CPU face detection via FaceDetectorYN", "verified_date": "2026-12-30"},
-    {"name": "YuNet ONNX model", "version": "face_detection_yunet_2023mar.onnx (232,589 bytes)", "licence": "MIT (Copyright 2020 Shiqi Yu)", "source_url": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet", "usage": "M5 face detection weights", "verified_date": "2026-12-30"},
-    {"name": "Aref Ruqaa / Cairo / Amiri / Instrument Serif / Space Grotesk", "version": "upstream google/fonts 2026-12-30", "licence": "OFL-1.1", "source_url": "https://github.com/google/fonts/tree/main/ofl", "usage": "M5 original style kit fonts (OFL texts bundled)", "verified_date": "2026-12-30"},
-    {"name": "Ada Lovelace / Marie Curie portraits", "version": "Wikimedia Commons", "licence": "Public domain", "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Ada_Lovelace_portrait.jpg", "usage": "M5 real-media face detection tests only", "verified_date": "2026-12-30"}
+    {
+      "name": "Python",
+      "version": "3.12.14",
+      "licence": "PSF-2.0",
+      "source_url": "https://www.python.org/",
+      "usage": "isolated managed runtime",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "uv",
+      "version": "0.12.17",
+      "licence": "Apache-2.0 OR MIT",
+      "source_url": "https://github.com/astral-sh/uv",
+      "usage": "isolated env/package manager",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "FFmpeg / FFprobe",
+      "version": "9.1-full_build (Gyan)",
+      "licence": "GPL-2.0-or-later (build flags --enable-gpl --enable-version3)",
+      "source_url": "https://www.gyan.dev/ffmpeg/builds/",
+      "usage": "external process",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "Chrome",
+      "version": "159.0.8154.113",
+      "licence": "Google Chrome Terms of Service (proprietary, free to use)",
+      "source_url": "https://www.google.com/chrome/",
+      "usage": "external browser / CDP compositor",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "faster-whisper",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "source_url": "https://github.com/SYSTRAN/faster-whisper",
+      "usage": "ASR adapter",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "CTranslate2",
+      "version": "4.9.5",
+      "licence": "MIT",
+      "source_url": "https://github.com/OpenNMT/CTranslate2",
+      "usage": "faster-whisper backend",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "PyAV (av)",
+      "version": "16.1.0",
+      "licence": "BSD-3-Clause",
+      "source_url": "https://github.com/PyAV-Org/PyAV",
+      "usage": "faster-whisper audio decoding (pinned for metadata_errors support)",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "requests",
+      "version": "2.32.5",
+      "licence": "Apache-2.0",
+      "source_url": "https://github.com/psf/requests",
+      "usage": "faster-whisper runtime dependency (explicitly pinned)",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "onnxruntime",
+      "version": "1.32.0",
+      "licence": "MIT",
+      "source_url": "https://github.com/microsoft/onnxruntime",
+      "usage": "transitive dependency",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "numpy",
+      "version": "2.6.0",
+      "licence": "BSD-3-Clause",
+      "source_url": "https://github.com/numpy/numpy",
+      "usage": "transitive dependency",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "pyarrow",
+      "version": "21.0.0",
+      "licence": "Apache-2.0",
+      "source_url": "https://github.com/apache/arrow",
+      "usage": "fixture parquet reader",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0",
+      "licence": "HPND",
+      "source_url": "https://github.com/python-pillow/Pillow",
+      "usage": "safe-zone pixel QA",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "psutil",
+      "version": "7.0.0",
+      "licence": "BSD-3-Clause",
+      "source_url": "https://github.com/giampaolo/psutil",
+      "usage": "RAM/resource benchmark monitor",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "pytest",
+      "version": "8.4.2",
+      "licence": "MIT",
+      "source_url": "https://github.com/pytest-dev/pytest",
+      "usage": "automated tests",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "puppeteer-core",
+      "version": "25.15.0",
+      "licence": "Apache-2.0",
+      "source_url": "https://github.com/puppeteer/puppeteer",
+      "usage": "Chrome CDP capture",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "IBM Plex Sans Arabic",
+      "version": "upstream google/fonts 2026-12-29",
+      "licence": "OFL-1.1",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic",
+      "usage": "licence-clean caption font (OFL text bundled)",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "Inter",
+      "version": "upstream google/fonts 2026-12-29",
+      "licence": "OFL-1.1",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/inter",
+      "usage": "licence-clean Latin UI/caption font (OFL text bundled)",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "google/fleurs",
+      "version": "validation split",
+      "licence": "CC-BY-4.0",
+      "source_url": "https://huggingface.co/datasets/google/fleurs",
+      "usage": "test fixtures only (ar_eg, fr_fr, en_us)",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "Moroccan-Darija-ASR-Wikipedia",
+      "version": "ary_wiki_0010.ogg (first 25 s)",
+      "licence": "CC-BY-SA-4.0",
+      "source_url": "https://huggingface.co/datasets/anasmoutaoikil/Moroccan-Darija-ASR-Wikipedia",
+      "usage": "test fixture only (qualitative Darija check)",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "ggml-org/whisper.cpp",
+      "version": "release b5907 (win-x64 CPU)",
+      "licence": "MIT",
+      "source_url": "https://github.com/ggml-org/whisper.cpp",
+      "usage": "ASR engine candidate (binary)",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "ggerganov/whisper.cpp models",
+      "version": "ggml-base-q5_1.bin, ggml-small-q5_1.bin",
+      "licence": "MIT (repo/model card); Whisper weights OpenAI MIT",
+      "source_url": "https://huggingface.co/ggerganov/whisper.cpp",
+      "usage": "ASR model weights",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "Systran/faster-whisper models",
+      "version": "faster-whisper-base, faster-whisper-small",
+      "licence": "MIT (repo/model card); Whisper weights OpenAI MIT",
+      "source_url": "https://huggingface.co/Systran/faster-whisper-base",
+      "usage": "ASR model weights",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "fastapi / uvicorn / pywebview",
+      "version": "0.115.12 / 0.35.0 / 6.1 (lockfile only, not installed in M1)",
+      "licence": "MIT / BSD-3-Clause / BSD-3-Clause",
+      "source_url": "https://github.com/fastapi/fastapi",
+      "usage": "future shell extras",
+      "verified_date": "2026-12-29"
+    },
+    {
+      "name": "mcp (official Python SDK)",
+      "version": "2.4.1",
+      "licence": "MIT",
+      "source_url": "https://github.com/modelcontextprotocol/python-sdk",
+      "usage": "M4 MCP stdio server",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.4.1",
+      "licence": "MIT",
+      "source_url": "https://github.com/modelcontextprotocol/python-sdk",
+      "usage": "M4 MCP protocol types",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "licence": "MIT",
+      "source_url": "https://github.com/python-jsonschema/jsonschema",
+      "usage": "capability manifest validation",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "licence": "MIT",
+      "source_url": "https://github.com/jpadilla/pyjwt",
+      "usage": "mcp SDK transitive",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "licence": "Apache-2.0 OR BSD-3-Clause",
+      "source_url": "https://github.com/pyca/cryptography",
+      "usage": "mcp SDK transitive",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "pywin32",
+      "version": "312",
+      "licence": "PSF-2.0",
+      "source_url": "https://github.com/mhammond/pywin32",
+      "usage": "mcp SDK Windows transitive",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.2",
+      "licence": "Apache-2.0",
+      "source_url": "https://github.com/open-telemetry/opentelemetry-python",
+      "usage": "mcp SDK transitive",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "attrs / referencing / sse-starlette",
+      "version": "26.1.0 / 0.37.0 / 3.0.3",
+      "licence": "MIT / MIT / BSD-3-Clause",
+      "source_url": "https://github.com/python-attrs/attrs",
+      "usage": "mcp SDK transitive",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "pydantic / starlette / python-multipart",
+      "version": "2.14.4 / 0.46.2 / 0.0.20",
+      "licence": "MIT / BSD-3-Clause / Apache-2.0",
+      "source_url": "https://github.com/pydantic/pydantic",
+      "usage": "M3/M4 API",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "opencv-python-headless",
+      "version": "5.1.0.95",
+      "licence": "Apache-2.0",
+      "source_url": "https://github.com/opencv/opencv",
+      "usage": "M5 CPU face detection via FaceDetectorYN",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "YuNet ONNX model",
+      "version": "face_detection_yunet_2023mar.onnx (232,589 bytes)",
+      "licence": "MIT (Copyright 2020 Shiqi Yu)",
+      "source_url": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet",
+      "usage": "M5 face detection weights",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "Aref Ruqaa / Cairo / Amiri / Instrument Serif / Space Grotesk",
+      "version": "upstream google/fonts 2026-12-30",
+      "licence": "OFL-1.1",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl",
+      "usage": "M5 original style kit fonts (OFL texts bundled)",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "Ada Lovelace / Marie Curie portraits",
+      "version": "Wikimedia Commons",
+      "licence": "Public domain",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Ada_Lovelace_portrait.jpg",
+      "usage": "M5 real-media face detection tests only",
+      "verified_date": "2026-12-30"
+    },
+    {
+      "name": "DeepFilterNet standalone v0.5.6 (deep-filter.exe)",
+      "version": "v0.5.6",
+      "licence": "Apache-2.0 OR MIT",
+      "source_url": "https://github.com/Rikorose/DeepFilterNet/releases/tag/v0.5.6",
+      "usage": "M6 optional neural denoising binary; explicit opt-in only",
+      "verified_date": "2027-01-01"
+    },
+    {
+      "name": "sherpa-onnx",
+      "version": "2.0.4",
+      "licence": "Apache-2.0",
+      "source_url": "https://github.com/k2-fsa/sherpa-onnx",
+      "usage": "M6 Kokoro ONNX TTS runtime",
+      "verified_date": "2027-01-01"
+    },
+    {
+      "name": "onnx",
+      "version": "1.20.1",
+      "licence": "MIT",
+      "source_url": "https://github.com/onnx/onnx",
+      "usage": "M6 ONNX metadata inspection during model audit",
+      "verified_date": "2027-01-01"
+    },
+    {
+      "name": "Kokoro int8 multi-lang v1.1 (sherpa-onnx bundle)",
+      "version": "v1.1 int8",
+      "licence": "Apache-2.0",
+      "source_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2",
+      "usage": "M6 offline English/French TTS voice (model + voices.bin + tokens.txt + lexicon-us-en.txt); training dataset provenance unspecified in bundle",
+      "verified_date": "2027-01-01"
+    },
+    {
+      "name": "smile-forge/kokoro-lexicons-fr-de (fr.tsv.gz)",
+      "version": "main",
+      "licence": "CC0-1.0",
+      "source_url": "https://huggingface.co/smile-forge/kokoro-lexicons-fr-de",
+      "usage": "M6 French Kokoro lexicon derived from Mozilla Common Voice sentences",
+      "verified_date": "2027-01-01"
+    },
+    {
+      "name": "Tiny-Voca Arabic ONNX + CATT diacritizer + frontend",
+      "version": "Messam174/tiny-voca-arabic-TTS-saudi",
+      "licence": "Apache-2.0",
+      "source_url": "https://huggingface.co/Messam174/tiny-voca-arabic-TTS-saudi",
+      "usage": "M6 offline Arabic MSA TTS (model.onnx, model.json, CATT ONNX encoder/decoder, arabic_frontend.py); base model oddadmix/tiny-voca-arabic; training dataset provenance unspecified",
+      "verified_date": "2027-01-01"
+    }
   ]
 }

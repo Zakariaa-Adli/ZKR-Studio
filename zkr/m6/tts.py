@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import time
 import types
 import uuid
 import wave
@@ -212,7 +213,7 @@ def synthesize(pdir: Path, text: str, language: str = "ar", voice: str | None = 
            "provider": provider.name, "voice": voice or (provider.voices()[0] if provider.voices() else None),
            "speed": float(speed), "sample_rate": sr, "duration_s": round(len(samples) / sr, 3),
            "rms": round(float(np.sqrt(np.mean(samples ** 2))), 5),
-           "dictionary_applied": applied, "ai_generated": True,
+           "dictionary_applied": applied, "ai_generated": True, "created_at": time.time(),
            "darija_note": "MSA voice used as best-effort; not native Darija" if language == "ary" else None,
            "path": f"audio/tts/{sid}.wav", **meta}
     write_json(pdir / "audio" / "tts" / f"{sid}.json", doc)

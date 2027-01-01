@@ -181,8 +181,7 @@ HANDLERS: dict[str, Callable[[dict, Path | None, str], dict]] = {
     "tts_voices": lambda a, p, w: {"providers": __import__("zkr.m6.tts", fromlist=["tts_status"]).tts_status(),
                                    "darija_note": "No native Darija voice; Arabic MSA used best-effort with pronunciation dictionary."},
     "denoise_report_get": lambda a, p, w: {"report": read_json(p / "audio" / "denoise_report.json")}
-    if (p / "audio" / "denoise_report.json").is_file() else (_ for _ in ()).throw(
-        CapabilityError("E_NOT_FOUND", "Denoise not applied yet")),
+    if (p / "audio" / "denoise_report.json").is_file() else {"report": {}},
     "tts_segments_get": lambda a, p, w: {"segments": _tts_segments(p)},
     "voice_profiles_list": lambda a, p, w: {"profiles": __import__("zkr.m6.voice_profiles", fromlist=["list_profiles"]).list_profiles(w),
                                             "cloning_synthesis_bundled": False},
@@ -286,8 +285,18 @@ def _denoise_presets() -> dict:
 
 
 def _tts_segments(pdir: Path) -> list[dict]:
-    f = pdir / "audio" / "tts_manifest.json"
-    return read_json(f)["segments"] if f.is_file() else []
+    mf = pdir / "audio" / "tts_manifest.json"
+    placed = {s["id"]: s.get("start_s") for s in (read_json(mf)["segments"] if mf.is_file() else [])}
+    segs = []
+    for f in sorted((pdir / "audio" / "tts").glob("*.json")):
+        try:
+            d = read_json(f)
+            d["start_s"] = placed.get(d.get("id"))
+            segs.append(d)
+        except Exception:  # noqa: BLE001
+            continue
+    segs.sort(key=lambda s: s.get("created_at", 0))
+    return segs
 
 
 def _denoise_apply(a: dict, pdir: Path) -> dict:

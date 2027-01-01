@@ -14,6 +14,7 @@ const state = {
   selectedCard: null, t: 0, playing: false, exactFrame: false, job: null,
   direction: sessionStorage.getItem('zkr_dir') || 'auto', pollTimer: null,
   stylesInfo: null, presets: [], reframe: {}, motion: null,
+  denoiseInfo: null, ttsInfo: null, denoiseReport: null, ttsSegments: [], voiceProfiles: [],
 };
 
 function status(text, kind = '') {
@@ -42,15 +43,27 @@ async function refresh() {
       state.activeId = null;
       state.doc = null;
     }
+    const [s, dp, tv, vp] = await Promise.allSettled([
+      api('/api/styles'), api('/api/audio/denoise-presets'),
+      api('/api/audio/tts-voices'), api('/api/voice-profiles'),
+    ]);
+    state.stylesInfo = s.status === 'fulfilled' ? s.value : null;
+    state.denoiseInfo = dp.status === 'fulfilled' ? dp.value : null;
+    state.ttsInfo = tv.status === 'fulfilled' ? tv.value : null;
+    state.voiceProfiles = vp.status === 'fulfilled' ? vp.value.profiles : [];
     if (state.activeId) {
-      const [s, p, rf, mo] = await Promise.allSettled([
-        api('/api/styles'), api(`/api/projects/${state.activeId}/presets`),
-        api(`/api/projects/${state.activeId}/reframe`), api(`/api/projects/${state.activeId}/motion`),
+      const [p, rf, mo, dr, ts] = await Promise.allSettled([
+        api(`/api/projects/${state.activeId}/presets`),
+        api(`/api/projects/${state.activeId}/reframe`),
+        api(`/api/projects/${state.activeId}/motion`),
+        api(`/api/projects/${state.activeId}/denoise-report`),
+        api(`/api/projects/${state.activeId}/tts/segments`),
       ]);
-      state.stylesInfo = s.status === 'fulfilled' ? s.value : null;
       state.presets = p.status === 'fulfilled' ? p.value.presets : [];
       state.reframe = rf.status === 'fulfilled' ? (rf.value.reframe || {}) : {};
       state.motion = mo.status === 'fulfilled' ? mo.value.motion : null;
+      state.denoiseReport = dr.status === 'fulfilled' ? dr.value.report : null;
+      state.ttsSegments = ts.status === 'fulfilled' ? ts.value.segments : [];
     }
     renderAll();
   } catch (err) {
@@ -81,6 +94,9 @@ function renderAll() {
   renderStyle();
   renderReframe();
   renderMotion();
+  renderAudio();
+  renderTts();
+  renderProfiles();
   syncJobButtons();
 }
 
@@ -209,7 +225,9 @@ function renderPreviewShell() {
     $('btnPlay').innerHTML = icon('play');
     $('btnExact').innerHTML = icon('frame');
     const vid = $('previewVideo');
-    vid.src = `/api/projects/${state.activeId}/media/proxy.mp4?session=${encodeURIComponent(TOKEN)}&cb=${Date.now()}`;
+    if (state.doc?.preview_exists) {
+      vid.src = `/api/projects/${state.activeId}/media/proxy.mp4?session=${encodeURIComponent(TOKEN)}&cb=${Date.now()}`;
+    }
     vid.addEventListener('timeupdate', () => { state.t = vid.currentTime; updatePlayhead(); syncPreview(false); });
     vid.addEventListener('play', () => { state.playing = true; $('btnPlay').innerHTML = icon('pause'); });
     vid.addEventListener('pause', () => { state.playing = false; $('btnPlay').innerHTML = icon('play'); });
@@ -471,6 +489,71 @@ function renderMotion() {
   $('moReduced').checked = !!state.motion.reduced_motion;
 }
 
+function renderAudio() {
+  const info = state.denoiseInfo;
+  if (!info) return;
+  const sel = $('dnPreset');
+  if (sel && !sel.dataset.ready) {
+    sel.innerHTML = Object.entries(info.presets).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+    sel.dataset.ready = '1';
+  }
+  const eng = $('dnEngine');
+  if (eng) {
+    const df = eng.querySelector('option[value="deepfilter"]');
+    if (df) { df.disabled = !info.deepfilter_available; df.textContent = info.deepfilter_available ? 'DeepFilterNet3' : 'DeepFilterNet3 (غير مثبّت)'; }
+    if (!info.deepfilter_available && eng.value === 'deepfilter') eng.value = 'ffmpeg';
+  }
+  const box = $('denoiseReport');
+  if (!box || !state.activeId) return;
+  const r = state.denoiseReport;
+  if (!r || !r.engine) { box.innerHTML = '<p class="muted">لم يُطبّق تنظيف بعد.</p>'; return; }
+  const tok = encodeURIComponent(TOKEN);
+  box.innerHTML = `<dl class="kv">
+    <dt>المحرّك / القوة</dt><dd>${esc(r.engine)} · ${esc(r.preset)}</dd>
+    <dt>قبل → بعد (LUFS)</dt><dd class="tabular">${r.before.loudness.integrated_lufs} → ${r.after.loudness.integrated_lufs} (تعويض ${r.makeup_db} dB)</dd>
+    <dt>الذروة الحقيقية</dt><dd class="tabular">${r.after.loudness.true_peak_dbfs} dBTP · تقييد: ${r.after.clipping ? 'نعم' : 'لا'}</dd>
+    <dt>الزمن / RTF</dt><dd class="tabular">${r.elapsed_s}s · ${r.rtf}</dd></dl>
+    <div class="sep"></div><div class="denoise-compare">
+      <div><h3>الأصل · Original</h3><audio controls preload="none" src="/api/projects/${state.activeId}/audio/original.wav?session=${tok}"></audio></div>
+      <div><h3>المعالَج · Processed</h3><audio controls preload="none" src="/api/projects/${state.activeId}/audio/denoised.wav?session=${tok}"></audio>
+        <p><a href="/api/projects/${state.activeId}/audio/denoised.wav?session=${tok}" download>تنزيل denoised.wav</a></p></div>
+    </div>`;
+}
+
+function renderTts() {
+  const info = state.ttsInfo;
+  const sel = $('ttsVoice');
+  if (sel && info) {
+    const lang = $('ttsLang').value;
+    const prov = (info.providers || []).find(p => p.available && p.languages.includes(lang));
+    const voices = prov ? prov.voices : [];
+    sel.innerHTML = (voices.length ? voices : ['default']).map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  }
+  const box = $('ttsPanel');
+  if (!box || !state.activeId) return;
+  const tok = encodeURIComponent(TOKEN);
+  const segs = state.ttsSegments || [];
+  if (!segs.length) { box.innerHTML = '<p class="muted">لا توجد مقاطع صوت مولّدة بعد.</p>'; return; }
+  const last = segs[segs.length - 1];
+  box.innerHTML = `<h2>المقاطع المولّدة (AI-generated)</h2>
+    <audio controls preload="none" src="/api/projects/${state.activeId}/audio/tts/${esc(last.id)}.wav?session=${tok}"></audio>
+    <div class="list-rows">${segs.map(s => `<div class="list-row" role="option" aria-selected="false">
+      <span class="name">${esc(s.text.slice(0, 60))}</span>
+      <span class="meta tabular">${esc(s.provider)} · ${s.duration_s}s · @${s.start_s ?? '—'}s</span></div>`).join('')}</div>`;
+}
+
+function renderProfiles() {
+  const box = $('profilesPanel');
+  if (!box) return;
+  const list = state.voiceProfiles || [];
+  if (!list.length) { box.innerHTML = '<p class="muted">لا توجد ملفات موافقة محلية.</p>'; return; }
+  box.innerHTML = `<div class="list-rows">${list.map(p => `<div class="list-row" role="option" aria-selected="false">
+    <span class="name">${esc(p.name)}</span>
+    <span class="meta tabular">${esc(p.created_at.slice(0, 10))} · موافقة: ${p.consent_confirmed ? 'نعم' : 'لا'}</span>
+    <button type="button" class="btn danger" data-action="profile-delete" data-id="${esc(p.id)}" aria-label="حذف ${esc(p.name)}">حذف</button>
+  </div>`).join('')}</div><p class="muted">الملفات محفوظة محلياً في مساحة العمل ولا تُشارك عبر MCP إلا كبيانات وصفية.</p>`;
+}
+
 function syncJobButtons() {
   const busy = !!state.job && (state.job.status === 'queued' || state.job.status === 'running');
   document.querySelectorAll('[data-job]').forEach(b => { b.disabled = busy || !state.activeId; });
@@ -480,6 +563,13 @@ function syncJobButtons() {
 
 async function startJob(operation, params = {}) {
   if (!state.activeId) return;
+  if (operation === 'denoise') {
+    params = { preset: $('dnPreset').value, engine: $('dnEngine').value, makeup: $('dnMakeup').checked };
+  } else if (operation === 'tts') {
+    params = { text: $('ttsText').value, language: $('ttsLang').value,
+               voice: $('ttsVoice').value === 'default' ? null : $('ttsVoice').value,
+               speed: Number($('ttsSpeed').value) };
+  }
   try {
     const j = await api(`/api/projects/${state.activeId}/jobs/${operation}`, { method: 'POST', body: { params } });
     state.job = j;
@@ -643,7 +733,27 @@ document.addEventListener('click', async e => {
       preset: $('moPreset').value, reduced_motion: $('moReduced').checked,
       entrance_ms: Number($('moEnter').value), exit_ms: Number($('moExit').value) } });
     await refresh(); toast('تم تطبيق الحركة');
+  } else if (act === 'tts-insert') {
+    const segs = state.ttsSegments || [];
+    if (segs.length) {
+      await api(`/api/projects/${state.activeId}/tts/insert`, { method: 'POST', body: {
+        segment_id: segs[segs.length - 1].id, start_s: Number($('ttsStart').value || 0) } });
+      await refresh(); toast('تم إدراج الصوت المولّد في الخط الزمني');
+    }
+  } else if (act === 'profile-create') {
+    await api('/api/voice-profiles', { method: 'POST', body: {
+      name: $('vpName').value, purpose: $('vpPurpose').value,
+      consent_statement: $('vpStatement').value, consent_confirmed: $('vpConsent').checked } });
+    await refresh(); toast('تم إنشاء ملف الموافقة محلياً');
+  } else if (act === 'profile-delete') {
+    const id = e.target.closest('[data-id]')?.dataset.id;
+    if (id) { await api(`/api/voice-profiles/${id}`, { method: 'DELETE' }); await refresh(); toast('تم حذف الملف'); }
   }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'ttsLang') renderTts();
+  if (e.target.id === 'ttsSpeed') $('ttsSpeedVal').textContent = Number(e.target.value).toFixed(2);
 });
 
 $('btnUndo').addEventListener('click', async () => {

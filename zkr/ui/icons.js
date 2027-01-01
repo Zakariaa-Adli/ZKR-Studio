@@ -15,6 +15,9 @@ const PATHS = {
   style: '<path d="M4 5h12M4 10h8M4 15h10"/><circle cx="15" cy="10" r="2"/>',
   reframe: '<path d="M6 3H3v3M14 3h3v3M3 14v3h3M17 14v3h-3"/><rect x="7" y="7" width="6" height="6" rx="1"/>',
   motion: '<path d="M3 10h3l2-5 3 10 2-5h4"/>',
+  wave: '<path d="M2 10h2l2-5 3 10 3-7 2 4 2-2h2"/>',
+  mic: '<rect x="7" y="3" width="6" height="9" rx="3"/><path d="M4 10a6 6 0 0 0 12 0M10 16v2M7 18h6"/>',
+  profile: '<circle cx="10" cy="7" r="3"/><path d="M4 17a6 6 0 0 1 12 0"/>',
 };
 
 export function icon(name) {

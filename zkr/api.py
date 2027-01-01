@@ -86,6 +86,8 @@ class JobManager:
         self._jobs: dict[str, dict] = {}
 
     def submit(self, operation: str, project_id: str, fn: Callable[[Callable], dict]) -> dict:
+        if self._executor is None or getattr(self._executor, "_shutdown", False):
+            self._executor = concurrent.futures.ThreadPoolExecutor(max_workers=1, thread_name_prefix="zkr-job")
         jid = uuid.uuid4().hex[:10]
         with self._lock:
             self._jobs[jid] = {"id": jid, "operation": operation, "project_id": project_id,
@@ -120,7 +122,9 @@ class JobManager:
                     if j["project_id"] == project_id][:limit]
 
     def shutdown(self) -> None:
-        self._executor.shutdown(wait=False, cancel_futures=True)
+        if self._executor is not None:
+            self._executor.shutdown(wait=False, cancel_futures=True)
+            self._executor = None
 
 
 import concurrent.futures  # noqa: E402  (used by JobManager above)
@@ -394,9 +398,7 @@ def create_app(session_token: str | None = None, workspace: str | Path | None = 
         if not re.match(r"^[a-zA-Z0-9_\-]+\.wav$", filename):
             raise HTTPException(400, "Invalid audio filename")
         p = (pdir / "audio" / filename).resolve()
-        if p.parent == (pdir / "audio" / "tts").resolve():
-            pass
-        elif p.parent != (pdir / "audio").resolve():
+        if p.parent != (pdir / "audio").resolve():
             raise HTTPException(400, "Audio path outside project")
         if not p.is_file():
             raise HTTPException(404, "Audio not generated yet")

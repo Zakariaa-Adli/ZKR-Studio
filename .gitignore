@@ -6,6 +6,10 @@ m1/tools/
 m1/models/
 m5/fixtures/
 m6/results/spike_bundle/
+m6/results/spike_*.wav
+m6/results/spike_*.txt
+m6/results/spike_df_*/
+m6/results/debug_ui.*
 m1/cache/
 m1/fixtures/downloads/
 m1/fixtures/video/
