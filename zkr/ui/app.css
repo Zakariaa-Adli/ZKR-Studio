@@ -230,6 +230,10 @@ audio { width: 100%; max-width: 360px; height: 34px; accent-color: var(--accent)
   .nav-item { justify-content: center; padding: 10px; }
   .projects-grid, .style-grid { grid-template-columns: minmax(0, 1fr); }
   main { padding: var(--space-4); }
+  /* M7: toolbar must fit 390px — drop secondary text, keep every action reachable */
+  .toolbar-project, .brand span, #btnUndo, #btnRedo { display: none; }
+  .toolbar-status { min-width: 0; }
+  #statusText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 }
 
 /* M7: command palette (native dialog; opens instantly — keyboard-invoked, no entrance animation) */
