@@ -60,3 +60,15 @@ Generic dashboard card grids; gradient text/backgrounds; glassmorphism; neon acc
 ## 6. Signed-off direction
 
 Obsidian cutting room, 9:16 canvas as hero, hairline precision, Arabic-first typography, functional motion only. Every control maps to a real `zkr` backend operation.
+
+## 7. M7 premium platform addendum (2027-01-02, ADR-011)
+
+Refinement of the signed-off direction, not a replacement. Audience, fonts, palette and composition above stand; M7 adds:
+
+- **Grouped rail:** Create (`projects`, `media`) · Creative (`captions`, `style`, `reframe`, `motion`) · Audio (`audio`, `tts`, `profiles`) · Deliver (`pipeline`, `export`, `settings`). Active item carries a 2px accent start-bar (`box-shadow: inset` with logical inline-start).
+- **Brand mark:** geometric Z monogram (inline SVG, hairline square + double-rule Z) beside the wordmark; `aria-hidden`, wordmark text remains the accessible name.
+- **Tokens:** `--border-strong: #3B4C66`, `--surface-hover: #1A2438`, `--ease-out: cubic-bezier(0.23,1,0.32,1)`, `--dur-fast: 100ms`, `--dur-med: 160ms`, `--shadow-pop`, `--radius-pop: 12px`. Motion values per Emil Kowalski framework; press feedback `scale(0.98)`; palette/view switches instant or ≤120 ms opacity; everything under `prefers-reduced-motion: no-preference`.
+- **Targets:** 34px desktop default retained for density; `@media (pointer: coarse)` raises controls/nav/inputs to ≥44px.
+- **Keyboard:** Ctrl/Cmd+K command palette (`<dialog>`, type-to-filter workspaces); rail ↑/↓ roving focus; Esc native close.
+- **States:** `.empty-state` (icon + line + optional action) replaces bare muted paragraphs; first-run strip on Projects when zero projects exist.
+- **Anti-patterns unchanged**, plus: no palette entrance animation (keyboard-invoked), no icon-only nav without `aria-label`. Full rationale: `m7/M7_RESEARCH.md`, `m7/M7_DESIGN.md`.
