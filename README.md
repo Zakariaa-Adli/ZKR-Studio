@@ -76,4 +76,4 @@ More captures: `m3/results/screenshots/`, `m5/results/screenshots/`, `m6/results
 ---
 
 Founded and created by **Zakariaa Adli** ·
-Contact: [zakariaaadli@gmail.com](mailto:zakariaaadli@gmail.com)
+Contact: [zakariaaadlii@gmail.com](mailto:zakariaaadlii@gmail.com)

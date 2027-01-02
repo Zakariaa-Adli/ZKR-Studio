@@ -31,7 +31,7 @@ Palette group label verified working (TTS item shows its Audio group).
 
 ## 4. README / identity
 
-- Founder line **"Founded and created by Zakariaa Adli"** and contact **zakariaaadli@gmail.com** present ✅
+- Founder line **"Founded and created by Zakariaa Adli"** and contact **zakariaaadlii@gmail.com** present ✅
 - All README image/link targets resolve (script-checked: logo + 4 screenshots + `m5/M5_REPORT.md` §5) ✅
 - Logo/branding consistent (same Z monogram geometry in toolbar and `logo.svg`) ✅
 
