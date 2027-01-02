@@ -3,6 +3,11 @@ import { icon, hydrateIcons } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// M7 named empty state: icon + title + guidance (+ optional real action). See DESIGN.md §7.
+function emptyState(iconName, title, hint, action = '') {
+  return `<div class="empty-state">${icon(iconName)}<strong>${esc(title)}</strong><p>${esc(hint)}</p>${action}</div>`;
+}
+
 const fmt = s => {
   const v = Math.max(0, Number(s) || 0);
   const m = Math.floor(v / 60), sec = Math.floor(v % 60);
@@ -150,7 +155,17 @@ function renderProjects() {
   list.innerHTML = state.projects.length
     ? state.projects.map(p => `<button type="button" class="list-row" role="option" data-project="${esc(p.id)}" aria-selected="${p.id === state.activeId}">
         <span class="name">${esc(p.name)}</span><span class="meta tabular">${esc(p.status)} · ${esc(p.updated_at.slice(0, 10))}</span></button>`).join('')
-    : '<p class="muted">لا توجد مشاريع بعد. أنشئ أول مشروع من النموذج.</p>';
+    : emptyState('folder', 'لا توجد مشاريع بعد', 'املأ نموذج «مشروع جديد» على الجانب — كل شيء يعمل محلياً دون حساب أو اتصال.');
+  // M7 first-run strip: only with zero projects; every action is a real control.
+  const fr = $('firstRun');
+  if (fr) {
+    fr.innerHTML = state.projects.length ? '' : `<div class="first-run">
+      <h2>ابدأ في ثلاث خطوات</h2>
+      <p>أنشئ مشروعاً، استورد فيديو أو صوتاً، ثم شغّل المعالجة لإنتاج فيديو عمودي جاهز للنشر مع ترجمة عربية.</p>
+      <button type="button" class="btn" data-action="firstrun-focus">املأ اسم المشروع</button>
+      <button type="button" class="btn" data-view-go="media">الانتقال إلى الوسائط</button>
+    </div>`;
+  }
   const p = state.doc?.project;
   $('projectMeta').innerHTML = p ? `
     <h2>تفاصيل المشروع</h2>
@@ -506,7 +521,7 @@ function renderAudio() {
   const box = $('denoiseReport');
   if (!box || !state.activeId) return;
   const r = state.denoiseReport;
-  if (!r || !r.engine) { box.innerHTML = '<p class="muted">لم يُطبّق تنظيف بعد.</p>'; return; }
+  if (!r || !r.engine) { box.innerHTML = emptyState('wave', 'لم يُطبّق تنظيف بعد', 'اختر القوة والمحرّك ثم اضغط «تنظيف نسخة من الصوت». يُحفظ الأصل دائماً ولا تُعدّل ملفاتك.'); return; }
   const tok = encodeURIComponent(TOKEN);
   box.innerHTML = `<dl class="kv">
     <dt>المحرّك / القوة</dt><dd>${esc(r.engine)} · ${esc(r.preset)}</dd>
@@ -533,7 +548,7 @@ function renderTts() {
   if (!box || !state.activeId) return;
   const tok = encodeURIComponent(TOKEN);
   const segs = state.ttsSegments || [];
-  if (!segs.length) { box.innerHTML = '<p class="muted">لا توجد مقاطع صوت مولّدة بعد.</p>'; return; }
+  if (!segs.length) { box.innerHTML = emptyState('mic', 'لا توجد مقاطع مولّدة بعد', 'اكتب نصاً واضغط «توليد الصوت محلياً». تُولّد المقاطع على جهازك وتُوسم كصوت مُنشأ بالذكاء الاصطناعي.'); return; }
   const last = segs[segs.length - 1];
   box.innerHTML = `<h2>المقاطع المولّدة (AI-generated)</h2>
     <audio controls preload="none" src="/api/projects/${state.activeId}/audio/tts/${esc(last.id)}.wav?session=${tok}"></audio>
@@ -546,7 +561,7 @@ function renderProfiles() {
   const box = $('profilesPanel');
   if (!box) return;
   const list = state.voiceProfiles || [];
-  if (!list.length) { box.innerHTML = '<p class="muted">لا توجد ملفات موافقة محلية.</p>'; return; }
+  if (!list.length) { box.innerHTML = emptyState('profile', 'لا توجد ملفات موافقة محلية', 'أنشئ ملف موافقة أعلاه فقط إذا كان الصوت صوتك أو لديك إذن صريح. تُحفظ الملفات محلياً ويمكن حذفها متى شئت.'); return; }
   box.innerHTML = `<div class="list-rows">${list.map(p => `<div class="list-row" role="option" aria-selected="false">
     <span class="name">${esc(p.name)}</span>
     <span class="meta tabular">${esc(p.created_at.slice(0, 10))} · موافقة: ${p.consent_confirmed ? 'نعم' : 'لا'}</span>
@@ -641,6 +656,10 @@ $('mediaFile').addEventListener('change', async e => {
 });
 
 document.addEventListener('click', async e => {
+  // M7 first-run strip actions (valid before any project exists)
+  if (e.target.closest('[data-action="firstrun-focus"]')) { $('newName').focus(); return; }
+  const viewGo = e.target.closest('[data-view-go]');
+  if (viewGo) { navigate(viewGo.dataset.viewGo); return; }
   const jobBtn = e.target.closest('[data-job]');
   if (jobBtn) { startJob(jobBtn.dataset.job); return; }
   const styleBtn = e.target.closest('[data-style-id]');
@@ -763,6 +782,65 @@ $('btnRedo').addEventListener('click', async () => {
   await callCaption('POST', '/redo');
 });
 $('btnPrimary').addEventListener('click', () => startJob(state.view === 'export' ? 'pipe' : 'pipe'));
+
+// --- M7 rail keyboard: ↑/↓ roving focus across the 12 workspaces ---
+document.querySelector('.rail').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const items = [...document.querySelectorAll('.nav-item')];
+  const i = items.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const next = items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+  next.focus();
+});
+
+// --- M7 command palette (DESIGN.md §7): Ctrl/Cmd+K, type-to-filter, ↑/↓ + Enter ---
+const paletteState = { items: [], selected: 0 };
+function paletteEntries() {
+  return [...document.querySelectorAll('.nav-item')].map(b => {
+    let group = '', el = b.previousElementSibling;
+    while (el && !el.classList.contains('rail-group')) el = el.previousElementSibling;
+    if (el) group = el.textContent.trim();
+    return { view: b.dataset.view, label: b.querySelector('.label')?.textContent.trim() || b.dataset.view, group };
+  });
+}
+function renderPalette(filter = '') {
+  const q = filter.trim().toLowerCase();
+  paletteState.items = paletteEntries().filter(x => !q || x.label.toLowerCase().includes(q) || x.view.includes(q));
+  paletteState.selected = Math.min(paletteState.selected, Math.max(0, paletteState.items.length - 1));
+  $('paletteList').innerHTML = paletteState.items.length
+    ? paletteState.items.map((x, i) => `<button type="button" class="palette-item" role="option" data-palette-view="${esc(x.view)}" aria-selected="${i === paletteState.selected}">${esc(x.label)}<span class="meta">${esc(x.group)}</span></button>`).join('')
+    : '<p class="palette-empty">لا توجد أقسام مطابقة · No matching sections</p>';
+}
+function openPalette() {
+  const d = $('paletteDialog');
+  paletteState.selected = 0;
+  $('paletteInput').value = '';
+  renderPalette('');
+  if (!d.open) d.showModal();
+  $('paletteInput').focus();
+}
+$('btnPalette').addEventListener('click', openPalette);
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+});
+$('paletteInput').addEventListener('input', e => { paletteState.selected = 0; renderPalette(e.target.value); });
+$('paletteInput').addEventListener('keydown', e => {
+  const n = paletteState.items.length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    paletteState.selected = n ? (paletteState.selected + (e.key === 'ArrowDown' ? 1 : -1) + n) % n : 0;
+    renderPalette($('paletteInput').value);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const pick = paletteState.items[paletteState.selected];
+    if (pick) { $('paletteDialog').close(); navigate(pick.view); }
+  }
+});
+$('paletteList').addEventListener('click', e => {
+  const b = e.target.closest('[data-palette-view]');
+  if (b) { $('paletteDialog').close(); navigate(b.dataset.paletteView); }
+});
 document.addEventListener('input', e => {
   if (['stScale', 'stLine', 'stAccent', 'stBg', 'stInk', 'stAlign'].includes(e.target.id)) {
     e.target.dataset.touched = '1';
